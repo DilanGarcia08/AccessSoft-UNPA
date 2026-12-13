@@ -98,6 +98,8 @@ Además, por ser transversales a estos casos de uso: RF5.3 (bitácora), RF4.2 y 
 - **D7. Validación de identidad (RF2.2 en el formulario de CU_001).** Se valida que el documento exista en la tabla institucional, que el correo ingresado coincida con el registrado y que el programa elegido corresponda al almacenado. Las credenciales se envían siempre al correo **registrado**, no al digitado.
 - **D8. Orden de validaciones en CU_001:** campos obligatorios → estudiante existe → matrícula pagada y activa (RF1.2) → no tiene cuenta activa (RF1.3) → se crea usuario y contraseña temporal → se registra la solicitud (radicado `SOL-AAAA-NNNN` consecutivo) → se «envía» el correo → se escribe la bitácora.
 - **D9. Catálogo de programas.** La tabla `programas` se reutilizará en CU_005 como catálogo del programa de interés (RF3.1).
+- **D10. Usuario inexistente en el inicio de sesión.** Se devuelve el mismo resultado de credenciales incorrectas que para un usuario existente, sin revelar si la cuenta está registrada. El contador de intentos para usuarios inexistentes se conserva en la sesión y no supera `MAX_INTENTOS_FALLIDOS`.
+- **D11. Expiración de sesión por inactividad.** La última actividad se guarda en `ultimaActividad` dentro de la sesión. La cookie dura más que `SESION_MINUTOS` para permitir detectar y avisar que la sesión expiró por inactividad.
 
 ## 7. Modelo de datos propuesto (Bloque 1)
 
