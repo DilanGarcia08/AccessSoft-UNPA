@@ -80,6 +80,28 @@ select:focus-visible {
   text-align: right;
 }
 
+.encabezado__sesion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.encabezado__usuario {
+  color: var(--color-azul-marino);
+  font-weight: 700;
+}
+
+.encabezado__salir {
+  margin-top: 0;
+}
+
+.encabezado + .alerta {
+  width: min(100% - 2.5rem, var(--ancho-contenido));
+  margin-top: 1rem;
+}
+
 .contenido {
   flex: 1;
   padding-block: clamp(2.5rem, 7vw, 5rem);
@@ -273,6 +295,40 @@ h1 {
   gap: 1.25rem;
 }
 
+.formulario--una-columna {
+  grid-template-columns: 1fr;
+}
+
+.enlaces-apoyo {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+}
+
+.lista-requisitos {
+  margin: 0;
+  padding: 1rem 1rem 1rem 2.5rem;
+  background: #F5F7FA;
+  border: 1px solid var(--color-bordes);
+  border-radius: 0.4rem;
+}
+
+.requisito {
+  margin-block: 0.3rem;
+  color: var(--color-error);
+}
+
+.requisito--cumple {
+  color: #1F633D;
+}
+
+.requisito__icono {
+  display: inline-block;
+  min-width: 1.5rem;
+  font-weight: 800;
+}
+
 .campo {
   min-width: 0;
   display: flex;
@@ -371,6 +427,9 @@ h1 {
 
   .encabezado__contenido {
     min-height: 4.75rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding-block: 0.6rem;
   }
 
   .marca__logo {
@@ -380,6 +439,11 @@ h1 {
   .encabezado__institucion {
     max-width: 9rem;
     font-size: 0.8rem;
+  }
+
+  .encabezado__sesion {
+    width: 100%;
+    justify-content: center;
   }
 
   .opciones {

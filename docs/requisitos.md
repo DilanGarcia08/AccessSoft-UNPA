@@ -83,34 +83,37 @@ Además, por ser transversales a estos casos de uso: RF5.3 (bitácora), RF4.2 y 
 | RNF-ACC-01 | WCAG 2.1 AA | Contraste, etiquetas visibles, foco visible, `lang="es"`, textos alternativos |
 | RNF-CMP-01 | Diseño responsive (escritorio, tableta, móvil) | CSS fluido con media queries. **Ojo:** el paquete Figma asumía solo 1440x1024; en código se hace responsive |
 | RNF-SEG-01 | Credenciales cifradas (AES-256 / SHA-256) | Contraseñas con hash bcrypt (con sal): nunca en texto plano |
-| RNF-AUD-01 / RF5.3 | Bitácora inalterable | Tabla `bitacora` solo con INSERT; triggers de SQLite bloquean UPDATE y DELETE |
+| RNF-AUD-01 / RF5.3 | Bitácora inalterable | La entidad `bitacora` solo permite agregar registros mediante `agregarBitacora`; no se edita ni se borra |
 | RNF-MNT-01 | Arquitectura modular y desacoplada | MVC con capas (config, services, repositories, controllers) |
 | RNF-LEG-01 | Habeas Data (Ley 1581 de 2012) | No mostrar datos innecesarios; no mostrar la contraseña completa; no guardar claves en claro |
 
 ## 6. Decisiones de implementación (no están en el documento: confírmalas)
 
-- **D1. Roles en el login.** CU_002 lo usan Estudiante y Administrador. La tabla `usuarios` lleva el campo `rol`. En el Bloque 1 el estudiante va al panel; el administrador va a una página «Panel administrativo» marcada para el Bloque 4. Se crea un usuario administrador de ejemplo.
-- **D2. «Si se superan 3 bloqueos en un mismo día».** Se interpreta como: el cuarto bloqueo del día ya no se libera solo y queda en desbloqueo manual (`bloqueo_manual = 1`). El número vive en `MAX_BLOQUEOS_POR_DIA`.
-- **D3. Nombre de usuario.** Se genera con la **inicial del primer nombre + primer apellido**, sin tildes, en minúsculas (Juan Pérez → `jperez`, como el ejemplo del documento), tomando los datos de la tabla institucional (que guarda nombres y apellidos por separado), no del texto del formulario. Si hay colisión: `jperez2`, `jperez3`… Si queda de menos de 5 caracteres, se usa el primer nombre completo + primer apellido y, si aún es corto, se agrega sufijo numérico.
-- **D4. Correo.** No hay SMTP real. Cada envío se guarda en la tabla `correos_simulados` con estado `Enviada` o `Fallida` (el documento pide marcar la notificación como «Fallida» y alertar si el envío falla). Solo en desarrollo ese registro contiene la contraseña temporal en claro, porque es lo que se «entrega».
+- **D1. Roles en el login.** CU_002 lo usan Estudiante y Administrador. La entidad `usuarios` lleva el campo `rol`. En el Bloque 1 el estudiante va al panel; el administrador va a una página «Panel administrativo» marcada para el Bloque 4. Se crea un usuario administrador de ejemplo.
+- **D2. «Si se superan 3 bloqueos en un mismo día» (frase literal de RN-04).** «Superar 3» significa más de 3: el cuarto bloqueo del día ya no se libera solo y queda en desbloqueo manual (`bloqueo_manual = 1`). El número vive en `MAX_BLOQUEOS_POR_DIA`.
+- **D3. Nombre de usuario.** Se genera con la **inicial del primer nombre + primer apellido**, sin tildes, en minúsculas (Juan Pérez → `jperez`, como el ejemplo del documento), tomando los datos del registro de `estudiantes_academusoft` en el repositorio JSON (que guarda nombres y apellidos por separado), no del texto del formulario. Si hay colisión: `jperez2`, `jperez3`… Si queda de menos de 5 caracteres, se usa el primer nombre completo + primer apellido y, si aún es corto, se agrega sufijo numérico.
+- **D4. Correo.** No hay SMTP real. Cada envío se guarda como registro de la entidad `correos_simulados` en `db/datos.json`, con estado `Enviada` o `Fallida` (el documento pide marcar la notificación como «Fallida» y alertar si el envío falla). Solo en desarrollo ese registro contiene la contraseña temporal en claro, porque es lo que se «entrega».
 - **D5. Expiración de sesión.** El documento no da el tiempo: se propone 30 minutos (`SESION_MINUTOS`).
 - **D6. Contraseña temporal vencida.** Si alguien ingresa con la temporal después de 72 horas, no entra y ve el mensaje `TEMPORAL_EXPIRADA`. La recuperación completa llega con CU_003 (Bloque 3).
-- **D7. Validación de identidad (RF2.2 en el formulario de CU_001).** Se valida que el documento exista en la tabla institucional, que el nombre ingresado contenga el primer nombre y el primer apellido registrados como palabras completas y en ese orden, que el correo ingresado coincida con el registrado y que el programa elegido corresponda al almacenado. Las credenciales se envían siempre al correo **registrado**, no al digitado.
+- **D7. Validación de identidad (RF2.2 en el formulario de CU_001).** Se valida que el documento exista en la colección `estudiantes_academusoft`, que el nombre ingresado contenga el primer nombre y el primer apellido registrados como palabras completas y en ese orden, que el correo ingresado coincida con el registrado y que el programa elegido corresponda al almacenado. Las credenciales se envían siempre al correo **registrado**, no al digitado.
 - **D8. Orden de validaciones en CU_001:** campos obligatorios → estudiante existe → matrícula pagada y activa (RF1.2) → no tiene cuenta activa (RF1.3) → se crea usuario y contraseña temporal → se registra la solicitud (radicado `SOL-AAAA-NNNN` consecutivo) → se «envía» el correo → se escribe la bitácora.
-- **D9. Catálogo de programas.** La tabla `programas` se reutilizará en CU_005 como catálogo del programa de interés (RF3.1).
+- **D9. Catálogo de programas.** La colección `programas` se reutilizará en CU_005 como catálogo del programa de interés (RF3.1).
 - **D10. Usuario inexistente en el inicio de sesión.** Se devuelve el mismo resultado de credenciales incorrectas que para un usuario existente, sin revelar si la cuenta está registrada. El contador de intentos para usuarios inexistentes se conserva en la sesión y no supera `MAX_INTENTOS_FALLIDOS`.
 - **D11. Expiración de sesión por inactividad.** La última actividad se guarda en `ultimaActividad` dentro de la sesión. La cookie dura más que `SESION_MINUTOS` para permitir detectar y avisar que la sesión expiró por inactividad.
+- **D12. Desbloqueo manual.** El documento no define un caso de uso para el desbloqueo manual de cuentas; queda propuesto para el Bloque 4.
 
-## 7. Modelo de datos propuesto (Bloque 1)
+## 7. Modelo de datos en repositorio JSON (Bloque 1)
 
-- `programas`: id, nombre (único). Catálogo compartido con CU_005 (D9, RF3.1).
-- `estudiantes_academusoft`: id, tipo_documento, numero_documento, primer_nombre, segundo_nombre, primer_apellido, segundo_apellido, programa_id (FK), correo, matricula_pagada (0/1), estado_academico. Simula Academusoft (RF1.2, RF1.3).
-- `usuarios`: id, usuario (único), password_hash, rol, numero_documento, estado, debe_cambiar_password, password_temporal_vence, intentos_fallidos, bloqueado_hasta, bloqueos_hoy, fecha_bloqueos, bloqueo_manual.
-- `solicitudes`: id, radicado (único), numero_documento, estado, fecha_solicitud, observaciones.
-- `correos_simulados`: id, destinatario, asunto, cuerpo, estado (Enviada/Fallida), fecha.
-- `bitacora`: id, fecha, evento, actor, detalle. Solo INSERT.
+Los datos se guardan en el archivo local `db/datos.json`, que contiene una colección por entidad. El acceso y las modificaciones se realizan exclusivamente desde `src/repositories/datos.js`; los servicios no leen ni escriben el archivo directamente. El archivo no se sube a Git y se crea con `npm run db:init`.
 
-**Datos de ejemplo (seed):** Juan Pérez Gómez (CC 1.113.456.789, matrícula pagada, sin cuenta), María Fernanda Ruiz Cárdenas (CC 1.107.222.333, matrícula pendiente), Carlos Andrés Mejía (CC 1.130.987.654, matrícula pagada, con cuenta `cmejia`) y un usuario administrador. Es la tabla que simula Academusoft, no pantallas con datos quemados.
+- `programas`: objetos con `id` y `nombre`. El nombre es único; catálogo compartido con CU_005 (D9, RF3.1).
+- `estudiantes_academusoft`: objetos con `id`, `tipo_documento`, `numero_documento`, `primer_nombre`, `segundo_nombre`, `primer_apellido`, `segundo_apellido`, `programa_id`, `correo`, `matricula_pagada` (0/1) y `estado_academico`. `numero_documento` es único; `programa_id` identifica el programa. Simula Academusoft (RF1.2, RF1.3).
+- `usuarios`: objetos con `id`, `usuario`, `password_hash`, `rol`, `numero_documento`, `estado`, `debe_cambiar_password`, `password_temporal_vence`, `intentos_fallidos`, `bloqueado_hasta`, `bloqueos_hoy`, `fecha_bloqueos` y `bloqueo_manual`. `usuario` es único; `numero_documento` asocia la cuenta con el estudiante cuando corresponde.
+- `solicitudes`: objetos con `id`, `radicado`, `numero_documento`, `estado`, `fecha_solicitud` y `observaciones`. `radicado` es único.
+- `correos_simulados`: objetos con `id`, `destinatario`, `asunto`, `cuerpo`, `estado` (`Enviada`/`Fallida`) y `fecha`.
+- `bitacora`: objetos con `id`, `fecha`, `evento`, `actor` y `detalle`. Solo se agregan registros mediante `agregarBitacora`; no se editan ni se borran.
+
+**Datos de ejemplo:** Juan Pérez Gómez (CC 1.113.456.789, matrícula pagada, sin cuenta), María Fernanda Ruiz Cárdenas (CC 1.107.222.333, matrícula pendiente), Carlos Andrés Mejía (CC 1.130.987.654, matrícula pagada, con cuenta `cmejia`) y un usuario administrador. Son datos locales de ejemplo, no pantallas con datos quemados.
 
 ## 8. Trazabilidad (requisito → dónde se cumple)
 
@@ -120,9 +123,9 @@ Además, por ser transversales a estos casos de uso: RF5.3 (bitácora), RF4.2 y 
 | RF1.2, RN-01 | solicitud-rechazada (motivo matrícula) | academusoft.service, solicitud.service |
 | RF1.3 | solicitud-rechazada (motivo cuenta existente) | academusoft.service, solicitud.service |
 | RF1.4, RN-02 | solicitud-exitosa | credenciales.service |
-| RF1.5, RN-03 | solicitud-exitosa, cambiar-password, password-actualizada | password.service, auth.service |
-| RF2.3 | iniciar-sesion | auth.service |
-| RF2.5, RN-04 | iniciar-sesion, cuenta-bloqueada | auth.service, reglas.js |
-| RF2.6 | sesion-cerrada, sesion-expirada | auth.controller, middleware de sesión |
+| RF1.5, RN-03 | solicitud-exitosa, cambiar-password, password-actualizada | password.service, auth.service, auth.controller, bloqueaSiDebeCambiar |
+| RF2.3 | iniciar-sesion, panel, panel-administrativo | auth.service, auth.controller, auth.routes |
+| RF2.5, RN-04 | iniciar-sesion, cuenta-bloqueada | auth.service, auth.controller, reglas.js |
+| RF2.6, CU_004, D11 | inicio (aviso), iniciar-sesion (aviso), encabezado (botón de cierre) | auth.controller, controlarActividad |
 | RF4.2, RF4.3 | (sin vista) | correo.service |
-| RF5.3 | (sin vista; se consulta en CU_011) | bitacora.service |
+| RF5.3 | (sin vista; se consulta en CU_011) | `agregarBitacora` en src/repositories/datos.js |

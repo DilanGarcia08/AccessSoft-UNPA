@@ -107,11 +107,6 @@ function mostrarResultado(req, res) {
   throw new Error('Se recibió un resultado de solicitud no reconocido.');
 }
 
-// TODO Parte 4: reemplazar esta página temporal por el flujo real de autenticación (RF2.3).
-function mostrarInicioSesionTemporal(req, res) {
-  res.render('pages/iniciar-sesion', { mensajes });
-}
-
 // RF2.4: mantiene el marcador del Bloque 3 para recuperación de contraseña.
 function mostrarRecuperacionPendiente(req, res) {
   res.render('pages/pendiente', {
@@ -123,6 +118,5 @@ module.exports = {
   mostrarFormulario,
   procesarSolicitud,
   mostrarResultado,
-  mostrarInicioSesionTemporal,
   mostrarRecuperacionPendiente,
 };

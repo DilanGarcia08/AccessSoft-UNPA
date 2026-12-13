@@ -4,6 +4,12 @@ const express = require('express');
 const session = require('express-session');
 const path = require('node:path');
 const reglas = require('./src/config/reglas');
+const mensajes = require('./src/config/mensajes');
+const {
+  controlarActividad,
+  bloqueaSiDebeCambiar,
+} = require('./src/middlewares/sesion.middleware');
+const authRoutes = require('./src/routes/auth.routes');
 const inicioRoutes = require('./src/routes/inicioRoutes');
 const solicitudRoutes = require('./src/routes/solicitudRoutes');
 
@@ -17,7 +23,6 @@ if (!sessionSecret) {
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'src', 'views'));
 
-app.use(express.static(path.join(__dirname, 'src', 'public')));
 app.use(express.urlencoded({ extended: false }));
 app.use(
   session({
@@ -28,17 +33,27 @@ app.use(
       httpOnly: true,
       sameSite: 'lax',
       secure: process.env.NODE_ENV === 'production',
-      maxAge: reglas.SESION_MINUTOS * 60 * 1000,
+      maxAge: reglas.SESION_MINUTOS * 2 * 60 * 1000,
     },
   })
 );
+app.use((req, res, next) => {
+  res.locals.mensajes = mensajes;
+  next();
+});
+app.use(controlarActividad);
+app.use(express.static(path.join(__dirname, 'src', 'public')));
+app.use(bloqueaSiDebeCambiar);
+app.use(authRoutes);
 app.use(solicitudRoutes);
 app.use(inicioRoutes);
 
 const puerto = process.env.PORT || 3000;
 
-app.listen(puerto, () => {
-  console.log(`AccessSoft UNPA disponible en http://localhost:${puerto}`);
-});
+if (require.main === module) {
+  app.listen(puerto, () => {
+    console.log(`AccessSoft UNPA disponible en http://localhost:${puerto}`);
+  });
+}
 
 module.exports = app;

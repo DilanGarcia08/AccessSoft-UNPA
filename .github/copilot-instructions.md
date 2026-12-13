@@ -6,14 +6,14 @@ Actores: Estudiante Activo, Aspirante / Estudiante Nuevo, Personal Autorizado (R
 Proyecto académico (Ingeniería de Sistemas): prototipo sencillo, no un sistema de producción.
 
 ## Stack
-Node.js, Express, EJS, SQLite nativo de Node (módulo node:sqlite, clase DatabaseSync), bcryptjs, express-session, dotenv. JavaScript (CommonJS).
+Node.js, Express, EJS, express-session, dotenv. JavaScript (CommonJS).
 
 ## Arquitectura (MVC con capas)
-- src/config: reglas.js (reglas de negocio), mensajes.js (textos exactos), db.js
+- src/config: reglas.js (reglas de negocio), mensajes.js (textos exactos)
 - src/models, src/repositories (acceso a datos), src/services (lógica de negocio)
 - src/controllers (delgados: reciben, llaman al servicio, devuelven la vista), src/routes, src/middlewares
 - src/views (layouts, partials, pages) y src/public (css, js, img)
-- db/schema.sql y db/seed.sql
+- db/datos.json
 Los controladores no contienen reglas de negocio; van en services.
 
 ## Reglas
@@ -21,12 +21,11 @@ Los controladores no contienen reglas de negocio; van en services.
 - No inventes funcionalidades. Haz solo la parte que te pida, una a la vez, y espera la siguiente instrucción.
 - Las reglas (3 intentos, 15 minutos de bloqueo, 72 horas de vigencia de la contraseña temporal, mínimo 8 caracteres) viven solo en src/config/reglas.js.
 - Los mensajes al usuario viven solo en src/config/mensajes.js y se usan tal cual, sin reescribirlos.
-- Contraseñas siempre con hash (bcryptjs); nunca en texto plano. Consultas SQL siempre parametrizadas.
-- Base de datos: usa SOLO el módulo nativo `node:sqlite` (`const { DatabaseSync } = require('node:sqlite')`). No uses better-sqlite3. Usa `db.exec()` para scripts SQL, `db.prepare(sql).get()/all()/run()` para consultas parametrizadas y `BEGIN`/`COMMIT` con `db.exec()` para transacciones (no existe `db.transaction()`).
-- El archivo de la base de datos (db/accessoft.db) no se sube a Git. Se crea ejecutando db/schema.sql y db/seed.sql con un script (`npm run db:init`).
+- Datos: archivo JSON local (db/datos.json) accedido SOLO desde src/repositories/datos.js; los servicios no leen ni escriben el archivo directamente. La bitácora solo tiene agregarBitacora (sin editar ni borrar). Contraseñas con bcryptjs (hashear/verificar en credenciales.service).
+- El archivo db/datos.json no se sube a Git y se crea con npm run db:init.
 - En los comentarios de servicios y controladores indica el requisito que cumplen (ejemplo: // RF2.5, RN-04).
 - Código simple y legible, con nombres claros. Sin librerías nuevas sin avisarme.
-- Los requisitos están en docs/requisitos.md; síguelos tal cual y respeta las decisiones D1 a D8. Toda acción importante se registra en la bitácora (tabla con solo INSERT).
+- Los requisitos están en docs/requisitos.md; síguelos tal cual y respeta las decisiones D1 a D12. Toda acción importante se registra en la bitácora, que solo permite agregar registros.
 - Las reglas se leen de src/config/reglas.js y los textos de src/config/mensajes.js; nunca escribas esos números o textos a mano.
 
 ## Diseño

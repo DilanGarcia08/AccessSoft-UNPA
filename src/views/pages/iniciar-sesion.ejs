@@ -4,17 +4,71 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#1F4E8C">
-    <title><%= mensajes.TITULO_INICIO_SESION_TEMPORAL %> | AccessSoft UNPA</title>
+    <title><%= mensajes.TITULO_INICIO_SESION %> | AccessSoft UNPA</title>
     <link rel="stylesheet" href="/css/estilos.css">
   </head>
   <body>
     <%- include('../partials/encabezado') %>
 
-    <main class="contenedor contenido contenido--pendiente">
-      <section class="panel panel--pendiente" aria-labelledby="titulo-login">
-        <h1 id="titulo-login"><%= mensajes.TITULO_INICIO_SESION_TEMPORAL %></h1>
-        <p><%= mensajes.TEXTO_INICIO_SESION_TEMPORAL %></p>
-        <a class="boton" href="/"><%= mensajes.BOTON_VOLVER_INICIO %></a>
+    <main class="contenedor contenido">
+      <section class="panel panel--formulario" aria-labelledby="titulo-login">
+        <h1 id="titulo-login"><%= mensajes.TITULO_INICIO_SESION %></h1>
+        <%- include('../partials/alerta', {
+          tipo: estado.tipo || null,
+          mensaje: estado.alerta || null,
+          id: 'alerta-login'
+        }) %>
+        <%- include('../partials/alerta', {
+          tipo: estado.advertencia ? 'advertencia' : null,
+          mensaje: estado.advertencia || null
+        }) %>
+
+        <form class="formulario formulario--una-columna" action="/iniciar-sesion" method="post" novalidate>
+          <div class="campo">
+            <label for="usuario"><%= mensajes.LABEL_USUARIO_LOGIN %></label>
+            <input
+              id="usuario"
+              name="usuario"
+              type="text"
+              autocomplete="username"
+              value="<%= estado.usuario || '' %>"
+              required
+              aria-invalid="<%= estado.errores && estado.errores.usuario ? 'true' : 'false' %>"
+              aria-describedby="ayuda-usuario<%= estado.errores && estado.errores.usuario ? ' alerta-login' : '' %><%= estado.errores && estado.errores.usuario && !estado.usuario ? ' error-usuario' : '' %>"
+            >
+            <p class="campo__ayuda" id="ayuda-usuario"><%= mensajes.AYUDA_USUARIO_LOGIN %></p>
+            <% if (estado.errores && estado.errores.usuario && !estado.usuario) { %>
+              <p class="campo__error" id="error-usuario" role="alert"><%= mensajes.CAMPO_OBLIGATORIO %></p>
+            <% } %>
+          </div>
+
+          <div class="campo">
+            <label for="password"><%= mensajes.LABEL_PASSWORD_LOGIN %></label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+              aria-invalid="<%= estado.errores && estado.errores.password ? 'true' : 'false' %>"
+              aria-describedby="ayuda-password<%= estado.errores && estado.errores.password ? ' alerta-login' : '' %><%= estado.errores && estado.errores.passwordVacio ? ' error-password' : '' %>"
+            >
+            <p class="campo__ayuda" id="ayuda-password"><%= mensajes.AYUDA_PASSWORD_LOGIN %></p>
+            <% if (estado.errores && estado.errores.passwordVacio) { %>
+              <p class="campo__error" id="error-password" role="alert"><%= mensajes.CAMPO_OBLIGATORIO %></p>
+            <% } %>
+          </div>
+
+          <div class="acciones formulario__acciones">
+            <button class="boton" type="submit"><%= mensajes.BOTON_INICIAR_SESION %></button>
+            <a class="boton boton--secundario" href="/"><%= mensajes.BOTON_CANCELAR_LOGIN %></a>
+          </div>
+        </form>
+
+        <nav class="enlaces-apoyo" aria-label="Opciones de cuenta">
+          <a href="/recuperar-contrasena"><%= mensajes.ENLACE_OLVIDO_CONTRASENA %></a>
+          <a href="/solicitar-cuenta"><%= mensajes.TITULO_SOLICITAR_CUENTA %></a>
+        </nav>
       </section>
     </main>
 

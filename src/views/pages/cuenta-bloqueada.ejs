@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1F4E8C">
+    <title><%= mensajes.TITULO_CUENTA_BLOQUEADA %> | AccessSoft UNPA</title>
+    <link rel="stylesheet" href="/css/estilos.css">
+  </head>
+  <body>
+    <%- include('../partials/encabezado') %>
+
+    <main class="contenedor contenido contenido--pendiente">
+      <section class="panel panel--pendiente" aria-labelledby="titulo-bloqueo">
+        <h1 id="titulo-bloqueo"><%= mensajes.TITULO_CUENTA_BLOQUEADA %></h1>
+        <%- include('../partials/alerta', {
+          tipo: 'error',
+          mensaje: alerta,
+          id: 'alerta-bloqueo'
+        }) %>
+        <% if (horaDesbloqueo) { %>
+          <%- include('../partials/alerta', {
+            tipo: 'informacion',
+            mensaje: mensajes.desbloqueoAutomatico(horaDesbloqueo)
+          }) %>
+        <% } %>
+        <p><%= notaBloqueos %></p>
+        <a class="boton" href="/iniciar-sesion"><%= mensajes.BOTON_INICIAR_SESION %></a>
+      </section>
+    </main>
+
+    <%- include('../partials/pie') %>
+  </body>
+</html>

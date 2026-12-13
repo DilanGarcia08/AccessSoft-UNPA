@@ -1,6 +1,11 @@
 <% const tiposPermitidos = ['exito', 'error', 'advertencia', 'informacion']; %>
 <% if (mensaje && tiposPermitidos.includes(tipo)) { %>
-  <div class="alerta alerta--<%= tipo %>" role="<%= tipo === 'error' ? 'alert' : 'status' %>" aria-live="<%= tipo === 'error' ? 'assertive' : 'polite' %>">
+  <div
+    class="alerta alerta--<%= tipo %>"
+    <% if (typeof id !== 'undefined' && id) { %>id="<%= id %>"<% } %>
+    role="<%= tipo === 'error' ? 'alert' : 'status' %>"
+    aria-live="<%= tipo === 'error' ? 'assertive' : 'polite' %>"
+  >
     <%= mensaje %>
   </div>
 <% } %>

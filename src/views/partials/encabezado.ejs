@@ -9,6 +9,21 @@
         height="60"
       >
     </a>
-    <span class="encabezado__institucion">Universidad Nacional del Pacífico</span>
+    <span class="encabezado__institucion">Universidad del Pacífico</span>
+    <% if (usuarioSesion) { %>
+      <div class="encabezado__sesion">
+        <span class="encabezado__usuario"><%= usuarioSesion.usuario %></span>
+        <form action="/cerrar-sesion" method="post">
+          <button class="boton boton--secundario encabezado__salir" type="submit">
+            <%= mensajes.BOTON_CERRAR_SESION %>
+          </button>
+        </form>
+      </div>
+    <% } %>
   </div>
 </header>
+<%- include('alerta', {
+  tipo: tipoAvisoSesion,
+  mensaje: avisoSesion,
+  id: 'aviso-sesion'
+}) %>
