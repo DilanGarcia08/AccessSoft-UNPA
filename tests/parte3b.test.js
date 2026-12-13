@@ -83,11 +83,11 @@ test('lista el catálogo de programas del seed', () => {
   );
 });
 
-test('Juan registra solicitud, usuario, correo y auditoría con contraseña hasheada', () => {
+test('Juan Pérez y el nombre completo normalizado registran la solicitud', () => {
   const resultado = solicitudService.solicitarCuenta(
     datosPara(
       '1.113.456.789',
-      'Juan Pérez Gómez',
+      'Juan Pérez',
       'JPEREZ@UNPA.EDU.CO'
     )
   );
@@ -109,13 +109,31 @@ test('Juan registra solicitud, usuario, correo y auditoría con contraseña hash
   assert.equal(usuario.debe_cambiar_password, 1);
   assert.equal(usuario.password_temporal_vence, resultado.venceEn);
 
+  db.prepare('DELETE FROM solicitudes WHERE radicado = ?').run(resultado.radicado);
+  db.prepare('DELETE FROM usuarios WHERE usuario = ?').run('jperez');
+  db.prepare('DELETE FROM correos_simulados WHERE destinatario = ?').run(
+    'jperez@unpa.edu.co'
+  );
+
+  const resultadoNombreCompleto = solicitudService.solicitarCuenta(
+    datosPara(
+      '1.113.456.789',
+      '  juan   perez gomez  ',
+      'jperez@unpa.edu.co'
+    )
+  );
+  assert.equal(resultadoNombreCompleto.ok, true);
+  assert.equal(resultadoNombreCompleto.usuario, 'jperez');
+
   const correo = db
     .prepare('SELECT destinatario, estado FROM correos_simulados')
     .get();
   assert.equal(correo.destinatario, 'jperez@unpa.edu.co');
   assert.equal(correo.estado, 'Enviada');
   assert.deepEqual(
-    db.prepare('SELECT evento FROM bitacora ORDER BY id').all().map((fila) => fila.evento),
+    db.prepare('SELECT evento FROM bitacora ORDER BY id DESC LIMIT 2').all()
+      .reverse()
+      .map((fila) => fila.evento),
     ['SOLICITUD_REGISTRADA', 'CREDENCIALES_GENERADAS']
   );
   assert.equal(
@@ -234,6 +252,24 @@ test('un documento inexistente se rechaza y registra el evento correspondiente',
   );
 });
 
+test('un nombre que no coincide se rechaza sin revelar los datos personales', () => {
+  const resultado = solicitudService.solicitarCuenta(
+    datosPara('1.113.456.789', 'Pedro Gómez', 'jperez@unpa.edu.co')
+  );
+
+  assert.deepEqual(resultado, { ok: false, tipo: 'no_encontrado' });
+  const registro = db
+    .prepare(`
+      SELECT detalle
+      FROM bitacora
+      WHERE evento = ?
+      ORDER BY id DESC
+      LIMIT 1
+    `)
+    .get('SOLICITUD_RECHAZADA_NO_ENCONTRADO');
+  assert.equal(registro.detalle, 'datos no coinciden');
+});
+
 test('un correo que no coincide se rechaza aunque exista el documento', () => {
   const resultado = solicitudService.solicitarCuenta(
     datosPara('1.113.456.789', 'Juan Pérez Gómez', 'otro@example.com')
@@ -248,7 +284,7 @@ test('un correo que no coincide se rechaza aunque exista el documento', () => {
         WHERE evento = ?
       `)
       .get('SOLICITUD_RECHAZADA_NO_ENCONTRADO').cantidad,
-    3
+    4
   );
 });
 
@@ -271,6 +307,18 @@ test('los campos vacíos se devuelven antes de consultar Academusoft', () => {
       'programa',
       'correo',
     ],
+  });
+});
+
+test('un nombre vacío se devuelve como dato obligatorio', () => {
+  const resultado = solicitudService.solicitarCuenta(
+    datosPara('1.113.456.789', '', 'jperez@unpa.edu.co')
+  );
+
+  assert.deepEqual(resultado, {
+    ok: false,
+    tipo: 'datos',
+    camposFaltantes: ['nombres'],
   });
 });
 

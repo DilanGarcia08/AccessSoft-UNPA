@@ -34,6 +34,33 @@ function correoValido(valor) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor);
 }
 
+// RF2.2: comprueba que el nombre y el apellido institucional aparezcan como palabras y en orden.
+function contieneNombreInstitucional(nombres, estudiante) {
+  const palabrasIngresadas = academusoft
+    .normalizarTexto(nombres)
+    .split(' ')
+    .filter(Boolean);
+  const palabrasRequeridas = [
+    estudiante.primer_nombre,
+    estudiante.primer_apellido,
+  ].map((texto) =>
+    academusoft.normalizarTexto(texto).split(' ').filter(Boolean)
+  );
+  let posicion = 0;
+
+  for (const frase of palabrasRequeridas) {
+    for (const palabra of frase) {
+      const encontrada = palabrasIngresadas.indexOf(palabra, posicion);
+      if (encontrada === -1) {
+        return false;
+      }
+      posicion = encontrada + 1;
+    }
+  }
+
+  return palabrasRequeridas.every((frase) => frase.length > 0);
+}
+
 // RF1.1: genera el radicado consecutivo del año dentro de la transacción.
 function generarRadicado() {
   const anio = String(new Date().getFullYear()).padStart(4, '0');
@@ -87,11 +114,15 @@ function solicitarCuenta(datos) {
 
   const programaCoincide =
     estudiante && String(estudiante.programa_id) === formulario.programa;
+  const nombreCoincide =
+    estudiante &&
+    contieneNombreInstitucional(formulario.nombres, estudiante);
 
   if (
     !estudiante ||
     estudiante.correo.trim().toLowerCase() !== formulario.correo.toLowerCase() ||
-    !programaCoincide
+    !programaCoincide ||
+    !nombreCoincide
   ) {
     bitacora.registrar(
       'SOLICITUD_RECHAZADA_NO_ENCONTRADO',
