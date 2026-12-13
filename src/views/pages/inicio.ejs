@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1F4E8C">
+    <title>Acceso a Academusoft | AccessSoft UNPA</title>
+    <link rel="stylesheet" href="/css/estilos.css">
+  </head>
+  <body>
+    <%- include('../partials/encabezado') %>
+
+    <main class="contenedor contenido">
+      <section class="bienvenida" aria-labelledby="titulo-inicio">
+        <p class="bienvenida__etiqueta">Portal de acceso</p>
+        <h1 id="titulo-inicio">Acceso a Academusoft</h1>
+        <p class="bienvenida__texto">
+          Bienvenido a AccessSoft UNPA. Elige una opción para continuar.
+        </p>
+      </section>
+
+      <%- include('../partials/alerta', { tipo: null, mensaje: null }) %>
+
+      <section class="opciones" aria-label="Opciones de acceso">
+        <article class="tarjeta">
+          <div class="tarjeta__icono" aria-hidden="true">01</div>
+          <h2>Iniciar sesión</h2>
+          <p>Accede con tu cuenta institucional.</p>
+          <a class="boton" href="/iniciar-sesion">Iniciar sesión</a>
+        </article>
+
+        <article class="tarjeta">
+          <div class="tarjeta__icono" aria-hidden="true">02</div>
+          <h2>Solicitar cuenta</h2>
+          <p>Solicita tus credenciales de acceso a Academusoft.</p>
+          <a class="boton boton--secundario" href="/solicitar-cuenta">Solicitar cuenta</a>
+        </article>
+
+        <article class="tarjeta">
+          <div class="tarjeta__icono" aria-hidden="true">03</div>
+          <h2>Nueva solicitud</h2>
+          <p>Registra una solicitud de ingreso.</p>
+          <a class="boton boton--secundario" href="/nueva-solicitud">Nueva solicitud</a>
+        </article>
+
+        <article class="tarjeta">
+          <div class="tarjeta__icono" aria-hidden="true">04</div>
+          <h2>Consultar estado</h2>
+          <p>Consulta el avance de una solicitud existente.</p>
+          <a class="boton boton--secundario" href="/consultar-estado">Consultar estado</a>
+        </article>
+      </section>
+    </main>
+
+    <%- include('../partials/pie') %>
+  </body>
+</html>

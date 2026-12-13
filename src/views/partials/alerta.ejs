@@ -1,0 +1,6 @@
+<% const tiposPermitidos = ['exito', 'error', 'advertencia', 'informacion']; %>
+<% if (mensaje && tiposPermitidos.includes(tipo)) { %>
+  <div class="alerta alerta--<%= tipo %>" role="status" aria-live="polite">
+    <%= mensaje %>
+  </div>
+<% } %>

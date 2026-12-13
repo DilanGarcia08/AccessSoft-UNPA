@@ -1,0 +1,280 @@
+:root {
+  color-scheme: light;
+  --color-primario: #1F4E8C;
+  --color-azul-marino: #1B2A5E;
+  --color-amarillo: #FDC82F;
+  --color-exito: #2E8B57;
+  --color-advertencia: #B26A00;
+  --color-error: #B3261E;
+  --color-fondo: #F5F7FA;
+  --color-texto: #1B1F24;
+  --color-bordes: #D0D7DE;
+  --color-superficie: #FFFFFF;
+  --color-texto-secundario: #414A53;
+  --ancho-contenido: 72rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 20rem;
+  min-height: 100vh;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+a {
+  color: var(--color-primario);
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--color-azul-marino);
+  outline-offset: 4px;
+}
+
+.contenedor {
+  width: min(100% - 2.5rem, var(--ancho-contenido));
+  margin-inline: auto;
+}
+
+.encabezado {
+  background: var(--color-superficie);
+  border-bottom: 1px solid var(--color-bordes);
+}
+
+.encabezado__contenido {
+  min-height: 5.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.marca {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 0.25rem;
+}
+
+.marca__logo {
+  display: block;
+  width: 11.25rem;
+  height: auto;
+}
+
+.encabezado__institucion {
+  color: var(--color-texto-secundario);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: right;
+}
+
+.contenido {
+  flex: 1;
+  padding-block: clamp(2.5rem, 7vw, 5rem);
+}
+
+.bienvenida {
+  max-width: 46rem;
+  margin: 0 auto clamp(2rem, 5vw, 3.5rem);
+  text-align: center;
+}
+
+.bienvenida__etiqueta {
+  margin: 0 0 0.5rem;
+  color: var(--color-azul-marino);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 0.75rem;
+  color: var(--color-azul-marino);
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.15;
+}
+
+.bienvenida__texto {
+  margin: 0;
+  color: var(--color-texto-secundario);
+  font-size: clamp(1.05rem, 2vw, 1.2rem);
+}
+
+.opciones {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.tarjeta {
+  min-width: 0;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-bordes);
+  border-radius: 0.75rem;
+  box-shadow: 0 0.25rem 1rem rgb(27 42 94 / 7%);
+}
+
+.tarjeta__icono {
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: 1rem;
+  display: grid;
+  place-items: center;
+  background: var(--color-amarillo);
+  border-radius: 50%;
+  color: var(--color-texto);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.tarjeta h2 {
+  margin-bottom: 0.4rem;
+  color: var(--color-azul-marino);
+  font-size: 1.25rem;
+  line-height: 1.35;
+}
+
+.tarjeta p {
+  margin-bottom: 1.5rem;
+  color: var(--color-texto-secundario);
+}
+
+.boton {
+  min-height: 2.9rem;
+  margin-top: auto;
+  padding: 0.65rem 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-primario);
+  border: 2px solid var(--color-primario);
+  border-radius: 0.4rem;
+  color: var(--color-superficie);
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.boton:hover {
+  background: var(--color-azul-marino);
+  border-color: var(--color-azul-marino);
+}
+
+.boton--secundario {
+  background: var(--color-superficie);
+  color: var(--color-primario);
+}
+
+.boton--secundario:hover {
+  background: var(--color-primario);
+  color: var(--color-superficie);
+}
+
+.alerta {
+  margin: 0 auto 1.5rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid currentColor;
+  border-radius: 0.4rem;
+  font-weight: 600;
+}
+
+.alerta--exito {
+  background: #EAF4EE;
+  color: #1F633D;
+}
+
+.alerta--error {
+  background: #FCEDEA;
+  color: #8F1D17;
+}
+
+.alerta--advertencia {
+  background: #FFF4D6;
+  color: #654000;
+}
+
+.alerta--informacion {
+  background: #EAF1F8;
+  color: #173F70;
+}
+
+.contenido--pendiente {
+  display: grid;
+  place-items: center;
+}
+
+.tarjeta--pendiente {
+  width: min(100%, 38rem);
+  padding: clamp(1.5rem, 5vw, 3rem);
+}
+
+.tarjeta--pendiente p:not(.bienvenida__etiqueta) {
+  color: var(--color-texto-secundario);
+}
+
+.pie {
+  padding-block: 1.25rem;
+  background: var(--color-azul-marino);
+  color: var(--color-superficie);
+  text-align: center;
+}
+
+.pie p {
+  margin: 0;
+  font-weight: 600;
+}
+
+@media (max-width: 40rem) {
+  .contenedor {
+    width: min(100% - 2rem, var(--ancho-contenido));
+  }
+
+  .encabezado__contenido {
+    min-height: 4.75rem;
+  }
+
+  .marca__logo {
+    width: 9.5rem;
+  }
+
+  .encabezado__institucion {
+    max-width: 9rem;
+    font-size: 0.8rem;
+  }
+
+  .opciones {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

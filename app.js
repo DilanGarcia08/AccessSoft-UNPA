@@ -1,0 +1,41 @@
+require('dotenv').config();
+
+const express = require('express');
+const session = require('express-session');
+const path = require('node:path');
+const reglas = require('./src/config/reglas');
+const inicioRoutes = require('./src/routes/inicioRoutes');
+
+const app = express();
+const sessionSecret = process.env.SESSION_SECRET;
+
+if (!sessionSecret) {
+  throw new Error('Define SESSION_SECRET en el archivo .env antes de iniciar el servidor.');
+}
+
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'src', 'views'));
+
+app.use(express.static(path.join(__dirname, 'src', 'public')));
+app.use(
+  session({
+    secret: sessionSecret,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      maxAge: reglas.SESION_MINUTOS * 60 * 1000,
+    },
+  })
+);
+app.use(inicioRoutes);
+
+const puerto = process.env.PORT || 3000;
+
+app.listen(puerto, () => {
+  console.log(`AccessSoft UNPA disponible en http://localhost:${puerto}`);
+});
+
+module.exports = app;
