@@ -5,6 +5,7 @@ const session = require('express-session');
 const path = require('node:path');
 const reglas = require('./src/config/reglas');
 const inicioRoutes = require('./src/routes/inicioRoutes');
+const solicitudRoutes = require('./src/routes/solicitudRoutes');
 
 const app = express();
 const sessionSecret = process.env.SESSION_SECRET;
@@ -17,6 +18,7 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'src', 'views'));
 
 app.use(express.static(path.join(__dirname, 'src', 'public')));
+app.use(express.urlencoded({ extended: false }));
 app.use(
   session({
     secret: sessionSecret,
@@ -30,6 +32,7 @@ app.use(
     },
   })
 );
+app.use(solicitudRoutes);
 app.use(inicioRoutes);
 
 const puerto = process.env.PORT || 3000;

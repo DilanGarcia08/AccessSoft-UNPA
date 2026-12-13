@@ -1,5 +1,10 @@
 PRAGMA foreign_keys = ON;
 
+CREATE TABLE programas (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  nombre TEXT NOT NULL UNIQUE
+);
+
 CREATE TABLE estudiantes_academusoft (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   tipo_documento TEXT NOT NULL DEFAULT 'CC',
@@ -8,10 +13,11 @@ CREATE TABLE estudiantes_academusoft (
   segundo_nombre TEXT,
   primer_apellido TEXT NOT NULL,
   segundo_apellido TEXT,
-  programa TEXT,
+  programa_id INTEGER NOT NULL,
   correo TEXT NOT NULL,
   matricula_pagada INTEGER NOT NULL DEFAULT 0 CHECK (matricula_pagada IN (0, 1)),
-  estado_academico TEXT NOT NULL DEFAULT 'Inactivo'
+  estado_academico TEXT NOT NULL DEFAULT 'Inactivo',
+  FOREIGN KEY (programa_id) REFERENCES programas (id)
 );
 
 CREATE TABLE usuarios (

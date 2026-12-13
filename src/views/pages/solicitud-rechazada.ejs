@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1F4E8C">
+    <title><%= mensajes.TITULO_SOLICITUD_RECHAZADA %> | AccessSoft UNPA</title>
+    <link rel="stylesheet" href="/css/estilos.css">
+  </head>
+  <body>
+    <%- include('../partials/encabezado') %>
+
+    <main class="contenedor contenido">
+      <section class="panel panel--resultado" aria-labelledby="titulo-rechazo">
+        <% if (resultado.tipo === 'matricula') { %>
+          <h1 id="titulo-rechazo"><%= mensajes.TITULO_SOLICITUD_RECHAZADA %></h1>
+          <%- include('../partials/alerta', { tipo: 'error', mensaje: mensajes.MATRICULA_NO_PAGADA }) %>
+          <dl class="resumen">
+            <div class="resumen__fila">
+              <dt><%= mensajes.LABEL_NOMBRES %></dt>
+              <dd><%= [resultado.estudiante.primer_nombre, resultado.estudiante.segundo_nombre, resultado.estudiante.primer_apellido, resultado.estudiante.segundo_apellido].filter(Boolean).join(' ') %></dd>
+            </div>
+            <div class="resumen__fila">
+              <dt><%= mensajes.LABEL_NUMERO_DOCUMENTO %></dt>
+              <dd><%= resultado.estudiante.numero_documento %></dd>
+            </div>
+            <div class="resumen__fila">
+              <dt><%= mensajes.LABEL_ESTADO_FINANCIERO %></dt>
+              <dd><%= mensajes.ESTADO_MATRICULA_PENDIENTE %></dd>
+            </div>
+          </dl>
+          <div class="acciones">
+            <a class="boton" href="/solicitar-cuenta"><%= mensajes.BOTON_VOLVER_FORMULARIO %></a>
+            <a class="boton boton--secundario" href="/"><%= mensajes.BOTON_IR_INICIO %></a>
+          </div>
+        <% } else { %>
+          <h1 id="titulo-rechazo"><%= mensajes.TITULO_CUENTA_EXISTENTE %></h1>
+          <%- include('../partials/alerta', { tipo: 'informacion', mensaje: mensajes.CUENTA_EXISTENTE }) %>
+          <dl class="resumen">
+            <div class="resumen__fila">
+              <dt><%= mensajes.LABEL_USUARIO %></dt>
+              <dd><%= resultado.usuario %></dd>
+            </div>
+          </dl>
+          <div class="acciones">
+            <a class="boton" href="/iniciar-sesion"><%= mensajes.BOTON_INICIAR_SESION %></a>
+            <a class="boton boton--secundario" href="/"><%= mensajes.BOTON_IR_INICIO %></a>
+          </div>
+          <p class="enlace-apoyo">
+            <a href="/recuperar-contrasena"><%= mensajes.ENLACE_OLVIDO_CONTRASENA %></a>
+          </p>
+        <% } %>
+      </section>
+    </main>
+
+    <%- include('../partials/pie') %>
+  </body>
+</html>

@@ -51,6 +51,7 @@ try {
   );
 
   const conteos = {
+    programas: 'SELECT COUNT(*) AS cantidad FROM programas',
     estudiantes_academusoft: 'SELECT COUNT(*) AS cantidad FROM estudiantes_academusoft',
     usuarios: 'SELECT COUNT(*) AS cantidad FROM usuarios',
     solicitudes: 'SELECT COUNT(*) AS cantidad FROM solicitudes',

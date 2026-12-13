@@ -1,3 +1,11 @@
+INSERT INTO programas (id, nombre) VALUES
+  (1, 'Ingeniería de Sistemas'),
+  (2, 'Arquitectura'),
+  (3, 'Administración de Negocios Internacionales'),
+  (4, 'Sociología'),
+  (5, 'Agronomía'),
+  (6, 'Agronomía del Trópico Húmedo');
+
 INSERT INTO estudiantes_academusoft (
   id,
   tipo_documento,
@@ -6,7 +14,7 @@ INSERT INTO estudiantes_academusoft (
   segundo_nombre,
   primer_apellido,
   segundo_apellido,
-  programa,
+  programa_id,
   correo,
   matricula_pagada,
   estado_academico
@@ -19,7 +27,7 @@ INSERT INTO estudiantes_academusoft (
     NULL,
     'Pérez',
     'Gómez',
-    'Ingeniería de Sistemas',
+    1,
     'jperez@unpa.edu.co',
     1,
     'Activo'
@@ -32,7 +40,7 @@ INSERT INTO estudiantes_academusoft (
     'Fernanda',
     'Ruiz',
     'Cárdenas',
-    NULL,
+    3,
     'mruiz@unpa.edu.co',
     0,
     'Pendiente'
@@ -45,7 +53,7 @@ INSERT INTO estudiantes_academusoft (
     'Andrés',
     'Mejía',
     NULL,
-    NULL,
+    1,
     'cmejia@unpa.edu.co',
     1,
     'Activo'

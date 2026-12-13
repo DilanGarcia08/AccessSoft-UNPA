@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1F4E8C">
+    <title><%= mensajes.TITULO_SOLICITAR_CUENTA %> | AccessSoft UNPA</title>
+    <link rel="stylesheet" href="/css/estilos.css">
+  </head>
+  <body>
+    <%- include('../partials/encabezado') %>
+
+    <main class="contenedor contenido">
+      <section class="panel panel--formulario" aria-labelledby="titulo-solicitud">
+        <h1 id="titulo-solicitud"><%= mensajes.TITULO_SOLICITAR_CUENTA %></h1>
+        <%- include('../partials/alerta', { tipo: alerta ? 'error' : null, mensaje: alerta }) %>
+        <%- include('../partials/alerta', { tipo: 'informacion', mensaje: mensajes.AVISO_SOLO_ACTIVOS }) %>
+
+        <form class="formulario" action="/solicitar-cuenta" method="post" novalidate>
+          <div class="campo">
+            <label for="tipoDocumento"><%= mensajes.LABEL_TIPO_DOCUMENTO %></label>
+            <select
+              id="tipoDocumento"
+              name="tipoDocumento"
+              required
+              aria-invalid="<%= errores.tipoDocumento ? 'true' : 'false' %>"
+              aria-describedby="ayuda-tipoDocumento<%= errores.tipoDocumento ? ' error-tipoDocumento' : '' %>"
+            >
+              <option value="" <%= !datos.tipoDocumento ? 'selected' : '' %>><%= mensajes.OPCION_SELECCIONAR %></option>
+              <option value="CC" <%= datos.tipoDocumento === 'CC' ? 'selected' : '' %>>CC</option>
+              <option value="TI" <%= datos.tipoDocumento === 'TI' ? 'selected' : '' %>>TI</option>
+              <option value="CE" <%= datos.tipoDocumento === 'CE' ? 'selected' : '' %>>CE</option>
+              <option value="Pasaporte" <%= datos.tipoDocumento === 'Pasaporte' ? 'selected' : '' %>>Pasaporte</option>
+            </select>
+            <p class="campo__ayuda" id="ayuda-tipoDocumento"><%= mensajes.AYUDA_TIPO_DOCUMENTO %></p>
+            <% if (errores.tipoDocumento) { %>
+              <p class="campo__error" id="error-tipoDocumento" role="alert"><%= mensajes.CAMPO_OBLIGATORIO %></p>
+            <% } %>
+          </div>
+
+          <div class="campo">
+            <label for="numeroDocumento"><%= mensajes.LABEL_NUMERO_DOCUMENTO %></label>
+            <input
+              id="numeroDocumento"
+              name="numeroDocumento"
+              type="text"
+              autocomplete="off"
+              value="<%= datos.numeroDocumento || '' %>"
+              required
+              aria-invalid="<%= errores.numeroDocumento ? 'true' : 'false' %>"
+              aria-describedby="ayuda-numeroDocumento<%= errores.numeroDocumento ? ' error-numeroDocumento' : '' %>"
+            >
+            <p class="campo__ayuda" id="ayuda-numeroDocumento"><%= mensajes.AYUDA_NUMERO_DOCUMENTO %></p>
+            <% if (errores.numeroDocumento) { %>
+              <p class="campo__error" id="error-numeroDocumento" role="alert"><%= mensajes.CAMPO_OBLIGATORIO %></p>
+            <% } %>
+          </div>
+
+          <div class="campo">
+            <label for="nombres"><%= mensajes.LABEL_NOMBRES %></label>
+            <input
+              id="nombres"
+              name="nombres"
+              type="text"
+              autocomplete="name"
+              value="<%= datos.nombres || '' %>"
+              required
+              aria-invalid="<%= errores.nombres ? 'true' : 'false' %>"
+              aria-describedby="ayuda-nombres<%= errores.nombres ? ' error-nombres' : '' %>"
+            >
+            <p class="campo__ayuda" id="ayuda-nombres"><%= mensajes.AYUDA_NOMBRES %></p>
+            <% if (errores.nombres) { %>
+              <p class="campo__error" id="error-nombres" role="alert"><%= mensajes.CAMPO_OBLIGATORIO %></p>
+            <% } %>
+          </div>
+
+          <div class="campo">
+            <label for="programa"><%= mensajes.LABEL_PROGRAMA %></label>
+            <select
+              id="programa"
+              name="programa"
+              required
+              aria-invalid="<%= errores.programa ? 'true' : 'false' %>"
+              aria-describedby="ayuda-programa<%= errores.programa ? ' error-programa' : '' %>"
+            >
+              <option value="" <%= !datos.programa ? 'selected' : '' %>><%= mensajes.OPCION_SELECCIONAR_PROGRAMA %></option>
+              <% programas.forEach((programa) => { %>
+                <option value="<%= programa.id %>" <%= String(datos.programa) === String(programa.id) ? 'selected' : '' %>><%= programa.nombre %></option>
+              <% }) %>
+            </select>
+            <p class="campo__ayuda" id="ayuda-programa"><%= mensajes.AYUDA_PROGRAMA %></p>
+            <% if (errores.programa) { %>
+              <p class="campo__error" id="error-programa" role="alert"><%= mensajes.CAMPO_OBLIGATORIO %></p>
+            <% } %>
+          </div>
+
+          <div class="campo">
+            <label for="correo"><%= mensajes.LABEL_CORREO %></label>
+            <input
+              id="correo"
+              name="correo"
+              type="email"
+              autocomplete="email"
+              value="<%= datos.correo || '' %>"
+              required
+              aria-invalid="<%= errores.correo ? 'true' : 'false' %>"
+              aria-describedby="ayuda-correo<%= errores.correo ? ' error-correo' : '' %>"
+            >
+            <p class="campo__ayuda" id="ayuda-correo"><%= mensajes.AYUDA_CORREO %></p>
+            <% if (errores.correo) { %>
+              <p class="campo__error" id="error-correo" role="alert"><%= errores.correo === 'invalido' ? mensajes.CORREO_INVALIDO : mensajes.CAMPO_OBLIGATORIO %></p>
+            <% } %>
+          </div>
+
+          <div class="acciones formulario__acciones">
+            <button class="boton" type="submit"><%= mensajes.BOTON_ENVIAR_SOLICITUD %></button>
+            <a class="boton boton--secundario" href="/"><%= mensajes.BOTON_CANCELAR %></a>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <%- include('../partials/pie') %>
+  </body>
+</html>

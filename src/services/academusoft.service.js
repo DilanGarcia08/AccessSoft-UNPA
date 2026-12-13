@@ -5,12 +5,20 @@ function buscarEstudiante(tipoDocumento, numeroDocumento) {
   return (
     db
       .prepare(`
-        SELECT *
-        FROM estudiantes_academusoft
-        WHERE tipo_documento = ? AND numero_documento = ?
+        SELECT estudiante.*, programa.nombre AS programa
+        FROM estudiantes_academusoft AS estudiante
+        JOIN programas AS programa ON programa.id = estudiante.programa_id
+        WHERE estudiante.tipo_documento = ? AND estudiante.numero_documento = ?
       `)
       .get(tipoDocumento, numeroDocumento) || null
   );
+}
+
+// RF1.1 y D9: lista los programas disponibles para formularios y reutilización en CU_005.
+function listarProgramas() {
+  return db
+    .prepare('SELECT id, nombre FROM programas ORDER BY id')
+    .all();
 }
 
 // RF1.3: comprueba si el estudiante ya tiene una cuenta activa.
@@ -38,6 +46,7 @@ function estaHabilitado(estudiante) {
 
 module.exports = {
   buscarEstudiante,
+  listarProgramas,
   tieneCuentaActiva,
   estaHabilitado,
 };

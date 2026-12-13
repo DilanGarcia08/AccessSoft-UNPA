@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1F4E8C">
+    <title><%= mensajes.TITULO_SOLICITUD_EXITOSA %> | AccessSoft UNPA</title>
+    <link rel="stylesheet" href="/css/estilos.css">
+  </head>
+  <body>
+    <%- include('../partials/encabezado') %>
+
+    <main class="contenedor contenido">
+      <section class="panel panel--resultado" aria-labelledby="titulo-resultado">
+        <h1 id="titulo-resultado"><%= mensajes.TITULO_SOLICITUD_EXITOSA %></h1>
+        <%- include('../partials/alerta', { tipo: 'exito', mensaje: mensajes.EXITO_SOLICITUD }) %>
+        <% if (!resultado.correoEnviado) { %>
+          <%- include('../partials/alerta', { tipo: 'advertencia', mensaje: mensajes.CORREO_FALLIDO }) %>
+        <% } %>
+
+        <dl class="resumen">
+          <div class="resumen__fila">
+            <dt><%= mensajes.LABEL_RADICADO %></dt>
+            <dd><%= resultado.radicado %></dd>
+          </div>
+          <div class="resumen__fila">
+            <dt><%= mensajes.LABEL_USUARIO %></dt>
+            <dd><%= resultado.usuario %></dd>
+          </div>
+          <div class="resumen__fila">
+            <dt><%= mensajes.LABEL_CORREO %></dt>
+            <dd><%= resultado.correo %></dd>
+          </div>
+        </dl>
+
+        <p class="aviso-vigencia"><%= mensajes.vigenciaTemporal(fechaVencimiento) %></p>
+        <div class="acciones">
+          <a class="boton" href="/iniciar-sesion"><%= mensajes.BOTON_INICIAR_SESION %></a>
+          <a class="boton boton--secundario" href="/"><%= mensajes.BOTON_VOLVER_INICIO %></a>
+        </div>
+      </section>
+    </main>
+
+    <%- include('../partials/pie') %>
+  </body>
+</html>

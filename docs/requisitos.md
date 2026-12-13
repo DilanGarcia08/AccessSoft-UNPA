@@ -95,12 +95,14 @@ Además, por ser transversales a estos casos de uso: RF5.3 (bitácora), RF4.2 y 
 - **D4. Correo.** No hay SMTP real. Cada envío se guarda en la tabla `correos_simulados` con estado `Enviada` o `Fallida` (el documento pide marcar la notificación como «Fallida» y alertar si el envío falla). Solo en desarrollo ese registro contiene la contraseña temporal en claro, porque es lo que se «entrega».
 - **D5. Expiración de sesión.** El documento no da el tiempo: se propone 30 minutos (`SESION_MINUTOS`).
 - **D6. Contraseña temporal vencida.** Si alguien ingresa con la temporal después de 72 horas, no entra y ve el mensaje `TEMPORAL_EXPIRADA`. La recuperación completa llega con CU_003 (Bloque 3).
-- **D7. Validación de identidad (RF2.2 en el formulario de CU_001).** Se valida que el documento exista en la tabla institucional y que el correo ingresado coincida con el registrado. Las credenciales se envían siempre al correo **registrado**, no al digitado.
+- **D7. Validación de identidad (RF2.2 en el formulario de CU_001).** Se valida que el documento exista en la tabla institucional, que el correo ingresado coincida con el registrado y que el programa elegido corresponda al almacenado. Las credenciales se envían siempre al correo **registrado**, no al digitado.
 - **D8. Orden de validaciones en CU_001:** campos obligatorios → estudiante existe → matrícula pagada y activa (RF1.2) → no tiene cuenta activa (RF1.3) → se crea usuario y contraseña temporal → se registra la solicitud (radicado `SOL-AAAA-NNNN` consecutivo) → se «envía» el correo → se escribe la bitácora.
+- **D9. Catálogo de programas.** La tabla `programas` se reutilizará en CU_005 como catálogo del programa de interés (RF3.1).
 
 ## 7. Modelo de datos propuesto (Bloque 1)
 
-- `estudiantes_academusoft`: id, tipo_documento, numero_documento, primer_nombre, segundo_nombre, primer_apellido, segundo_apellido, programa, correo, matricula_pagada (0/1), estado_academico. Simula Academusoft (RF1.2, RF1.3).
+- `programas`: id, nombre (único). Catálogo compartido con CU_005 (D9, RF3.1).
+- `estudiantes_academusoft`: id, tipo_documento, numero_documento, primer_nombre, segundo_nombre, primer_apellido, segundo_apellido, programa_id (FK), correo, matricula_pagada (0/1), estado_academico. Simula Academusoft (RF1.2, RF1.3).
 - `usuarios`: id, usuario (único), password_hash, rol, numero_documento, estado, debe_cambiar_password, password_temporal_vence, intentos_fallidos, bloqueado_hasta, bloqueos_hoy, fecha_bloqueos, bloqueo_manual.
 - `solicitudes`: id, radicado (único), numero_documento, estado, fecha_solicitud, observaciones.
 - `correos_simulados`: id, destinatario, asunto, cuerpo, estado (Enviada/Fallida), fecha.
