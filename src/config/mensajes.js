@@ -36,6 +36,14 @@ const mensajes = {
   PASSWORDS_NO_COINCIDEN: 'Las contraseñas no coinciden.',
   PASSWORD_ACTUALIZADA: 'Contraseña actualizada correctamente.',
   APOYO_PASSWORD_ACTUALIZADA: 'Ya puedes acceder a tu panel en AccessSoft UNPA.',
+  // RF4.2 y RF4.3: contenido del correo simulado con las credenciales temporales.
+  ASUNTO_CREDENCIALES: 'Credenciales de acceso a Academusoft',
+  cuerpoCredenciales: (usuario, passwordTemporal, venceEn) =>
+    [
+      `Usuario: ${usuario}`,
+      `Contraseña temporal: ${passwordTemporal}`,
+      mensajes.vigenciaTemporal(venceEn),
+    ].join('\n'),
 
   // ---- CU_004 Cerrar sesión ----
   SESION_CERRADA: 'Has cerrado sesión correctamente.',
