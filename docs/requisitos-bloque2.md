@@ -49,7 +49,9 @@ Fuera de este bloque: aprobar o rechazar manualmente (CU_007, Bloque 4), crear e
 - **D19. Adjuntos.** El prototipo NO guarda los archivos: se lee el formulario con `multer` en memoria, se validan tipo (PDF, JPG o PNG) y tamaño (máximo 5 MB por archivo, **PROPUESTO**) y se registra solo nombre, tipo de documento y tamaño. Se avisa antes de instalar la librería.
 - **D20. Consulta (CU_006).** Sin sesión: se busca con **radicado + número de documento**. Con sesión de estudiante: se listan **todas** sus solicitudes (por su número de documento). Si no existe: mensaje informativo. No se muestran datos de otras personas.
 - **D21. Radicado y tipos.** Mismo formato `SOL-AAAA-NNNN` y misma secuencia que CU_001. Cada solicitud lleva `tipo`: `Cuenta` (CU_001, queda Aprobada por RN-01) o `Ingreso` (CU_005). La de CU_001 también tiene `historial`.
-- **D22. Qué NO hay todavía.** Completar una solicitud pendiente subiendo los documentos que faltan no está descrito en el documento. Queda fuera hasta confirmarlo.
+- **D22. Qué NO hay todavía.** No se pueden agregar documentos a una solicitud pendiente ya registrada. Según D24, para corregirla se envía una nueva solicitud con todos los documentos.
+- **D23. Navegación de CU_005 y CU_006.** Las tarjetas «Nueva solicitud» y «Consultar estado» del Inicio llevan a CU_005 y CU_006, respectivamente. El panel del estudiante conserva únicamente «Consultar estado», ya que CU_005 está dirigido a aspirantes.
+- **D24. Solicitudes de ingreso duplicadas.** Después de validar la identidad, si el mismo documento ya tiene una solicitud `Ingreso` en estado «En validación» o «Aprobada», no se registra otra y se informa el radicado y estado existentes. Las solicitudes «Pendiente» y «Rechazada» permiten un nuevo envío; una solicitud pendiente se corrige enviando una nueva con todos los documentos, no agregándolos a la anterior.
 
 ## 5. Modelo de datos (adiciones)
 

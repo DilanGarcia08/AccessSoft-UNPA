@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1F4E8C">
+    <title><%= mensajes.TARJETA_NUEVA_SOLICITUD %> | AccessSoft UNPA</title>
+    <link rel="stylesheet" href="/css/estilos.css">
+  </head>
+  <body>
+    <%- include('../partials/encabezado') %>
+
+    <main class="contenedor contenido">
+      <section class="panel panel--resultado" aria-labelledby="titulo-resultado-ingreso">
+        <h1 id="titulo-resultado-ingreso"><%= mensajes.TARJETA_NUEVA_SOLICITUD %></h1>
+        <%- include('../partials/alerta', { tipo: resultado.tipo, mensaje: resultado.mensaje }) %>
+
+        <% if (resultado.yaEnCurso) { %>
+          <dl class="resumen">
+            <div class="resumen__fila">
+              <dt><%= mensajes.LABEL_RADICADO %></dt>
+              <dd><%= resultado.radicado %></dd>
+            </div>
+            <div class="resumen__fila">
+              <dt><%= mensajes.LABEL_ESTADO_SOLICITUD %></dt>
+              <dd><span class="estado <%= resultado.claseEstado %>"><%= resultado.estado %></span></dd>
+            </div>
+          </dl>
+
+          <div class="acciones">
+            <a class="boton" href="/consultar-estado"><%= mensajes.TARJETA_CONSULTAR_ESTADO %></a>
+            <a class="boton boton--secundario" href="/"><%= mensajes.BOTON_VOLVER_INICIO %></a>
+          </div>
+        <% } else { %>
+          <% if (resultado.estado === 'Pendiente' && resultado.faltantes.length > 0) { %>
+            <p><%= mensajes.TITULO_DOCUMENTOS_SOPORTE %>:</p>
+            <ul class="lista-documentos">
+              <% resultado.faltantes.forEach((documento) => { %>
+                <li><%= documento %></li>
+              <% }) %>
+            </ul>
+          <% } %>
+
+          <% if (resultado.estado === 'Rechazada') { %>
+            <p><strong><%= mensajes.LABEL_OBSERVACIONES %>:</strong> <%= resultado.observaciones %></p>
+          <% } %>
+
+          <dl class="resumen">
+            <div class="resumen__fila">
+              <dt><%= mensajes.LABEL_RADICADO %></dt>
+              <dd><%= resultado.radicado %></dd>
+            </div>
+            <div class="resumen__fila">
+              <dt><%= mensajes.LABEL_ESTADO_SOLICITUD %></dt>
+              <dd><span class="estado <%= resultado.claseEstado %>"><%= resultado.estado %></span></dd>
+            </div>
+            <div class="resumen__fila">
+              <dt><%= mensajes.LABEL_FECHA_SOLICITUD %></dt>
+              <dd><%= fecha %></dd>
+            </div>
+            <div class="resumen__fila">
+              <dt><%= mensajes.LABEL_PROGRAMA_INTERES %></dt>
+              <dd><%= resultado.programaInteres %></dd>
+            </div>
+            <div class="resumen__fila">
+              <dt><%= mensajes.LABEL_DOCUMENTOS_RECIBIDOS %></dt>
+              <dd>
+                <% if (resultado.documentos.length > 0) { %>
+                  <ul class="lista-documentos">
+                    <% resultado.documentos.forEach((documento) => { %>
+                      <li>
+                        <%= documento.tipo %>: <%= documento.nombreArchivo %>
+                        (<%= mensajes.LABEL_TAMANO %>: <%= documento.tamano %> <%= mensajes.UNIDAD_BYTES %>)
+                      </li>
+                    <% }) %>
+                  </ul>
+                <% } else { %>
+                  —
+                <% } %>
+              </dd>
+            </div>
+          </dl>
+
+          <div class="acciones">
+            <a class="boton" href="/consultar-estado"><%= mensajes.TARJETA_CONSULTAR_ESTADO %></a>
+            <a class="boton boton--secundario" href="/"><%= mensajes.BOTON_VOLVER_INICIO %></a>
+          </div>
+        <% } %>
+      </section>
+    </main>
+
+    <%- include('../partials/pie') %>
+  </body>
+</html>

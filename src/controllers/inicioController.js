@@ -11,7 +11,14 @@ function mostrarPendiente(req, res, bloque) {
   });
 }
 
+// RF3.6: marcador temporal para la consulta que se implementa en la Parte 5C.
+function mostrarConsultaEstado(req, res) {
+  // TODO: reemplazar esta vista por CU_006 en la Parte 5C.
+  res.render('pages/consultar-estado', { mensajes });
+}
+
 module.exports = {
   mostrarInicio,
   mostrarPendiente,
+  mostrarConsultaEstado,
 };

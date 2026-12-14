@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1F4E8C">
+    <title><%= mensajes.TITULO_CONSULTAR_ESTADO %> | AccessSoft UNPA</title>
+    <link rel="stylesheet" href="/css/estilos.css">
+  </head>
+  <body>
+    <%- include('../partials/encabezado') %>
+
+    <main class="contenedor contenido contenido--pendiente">
+      <section class="tarjeta tarjeta--pendiente" aria-labelledby="titulo-consultar-estado">
+        <h1 id="titulo-consultar-estado"><%= mensajes.TITULO_CONSULTAR_ESTADO %></h1>
+        <p><%= mensajes.CONSULTA_ESTADO_TEMPORAL %></p>
+        <a class="boton" href="/"><%= mensajes.BOTON_VOLVER_INICIO %></a>
+      </section>
+    </main>
+
+    <%- include('../partials/pie') %>
+  </body>
+</html>

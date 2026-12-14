@@ -9,6 +9,8 @@ const reglas = {
     'Diploma o acta de grado de bachiller',
     'Resultados de las pruebas Saber 11',
   ],
+  // D19 PROPUESTO: los adjuntos de CU_005 solo se procesan en memoria.
+  TAMANO_MAXIMO_DOCUMENTO_BYTES: 5 * 1024 * 1024,
   PUNTAJE_MINIMO_ADMISION: 250,
 
   // Solo prototipo: en un sistema real la contraseña solo se entrega por correo (RF4.2).

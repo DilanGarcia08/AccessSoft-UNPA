@@ -108,6 +108,54 @@ test('Ana con los tres documentos queda En validación', () => {
   assert.match(evento.detalle, /En validación/);
 });
 
+test('Ana no puede registrar otro ingreso mientras el anterior está En validación', () => {
+  const ana = seed.aspirantes[0];
+  const primera = solicitudIngreso.solicitarIngreso(datosParaIngreso(ana));
+  const totalAntesDelDuplicado = datos.obtenerDatos().solicitudes.length;
+  const duplicado = solicitudIngreso.solicitarIngreso(datosParaIngreso(ana));
+  const registros = datos.obtenerDatos();
+  const eventoDuplicado = registros.bitacora.at(-1);
+
+  assert.equal(primera.ok, true);
+  assert.deepEqual(duplicado, {
+    ok: false,
+    tipo: 'ya_en_curso',
+    radicado: primera.radicado,
+    estado: 'En validación',
+  });
+  assert.equal(registros.solicitudes.length, totalAntesDelDuplicado);
+  assert.equal(eventoDuplicado.evento, 'INGRESO_DUPLICADO_BLOQUEADO');
+  assert.equal(eventoDuplicado.detalle, `Radicado ${primera.radicado}.`);
+  assert.equal(eventoDuplicado.detalle.includes(ana.numero_documento), false);
+});
+
+test('una solicitud Ingreso Aprobada también bloquea un nuevo envío', () => {
+  const ana = seed.aspirantes[0];
+  const fecha = new Date().toISOString();
+  const radicado = datos.siguienteRadicado(new Date().getFullYear());
+  datos.guardarSolicitud({
+    radicado,
+    numero_documento: ana.numero_documento,
+    tipo: 'Ingreso',
+    programa_interes_id: seed.programas[0].id,
+    documentos: documentosCompletos(),
+    estado: 'Aprobada',
+    fecha_solicitud: fecha,
+    observaciones: '',
+    historial: [{ fecha, estado: 'Aprobada', observacion: '' }],
+  });
+
+  const resultado = solicitudIngreso.solicitarIngreso(datosParaIngreso(ana));
+
+  assert.deepEqual(resultado, {
+    ok: false,
+    tipo: 'ya_en_curso',
+    radicado,
+    estado: 'Aprobada',
+  });
+  assert.equal(datos.obtenerDatos().solicitudes.length, 1);
+});
+
 test('Ana con documentos incompletos queda Pendiente y lista el faltante', () => {
   const ana = seed.aspirantes[0];
   const documentos = documentosCompletos().slice(0, 2);
@@ -123,6 +171,22 @@ test('Ana con documentos incompletos queda Pendiente y lista el faltante', () =>
   assert.equal(datos.obtenerDatos().solicitudes[0].historial[0].observacion, resultado.observaciones);
 });
 
+test('Ana puede enviar una nueva solicitud si la anterior está Pendiente', () => {
+  const ana = seed.aspirantes[0];
+  const pendiente = solicitudIngreso.solicitarIngreso(
+    datosParaIngreso(ana, { documentos: documentosCompletos().slice(0, 2) })
+  );
+  const nueva = solicitudIngreso.solicitarIngreso(
+    datosParaIngreso(ana, { documentos: documentosCompletos() })
+  );
+
+  assert.equal(pendiente.estado, 'Pendiente');
+  assert.equal(nueva.ok, true);
+  assert.equal(nueva.estado, 'En validación');
+  assert.notEqual(nueva.radicado, pendiente.radicado);
+  assert.equal(datos.obtenerDatos().solicitudes.length, 2);
+});
+
 test('Luis queda Rechazada por puntaje bajo aunque adjunte todos los documentos', () => {
   const luis = seed.aspirantes[1];
   const resultado = solicitudIngreso.solicitarIngreso(
@@ -134,6 +198,22 @@ test('Luis queda Rechazada por puntaje bajo aunque adjunte todos los documentos'
   assert.equal(resultado.observaciones, mensajes.INGRESO_RECHAZADA);
   assert.equal(resultado.faltantes.length, 0);
   assert.equal(resultado.estadoAdmision, 'En proceso');
+});
+
+test('Luis puede volver a enviar después de una solicitud Rechazada', () => {
+  const luis = seed.aspirantes[1];
+  const primera = solicitudIngreso.solicitarIngreso(
+    datosParaIngreso(luis, { documentos: documentosCompletos() })
+  );
+  const segunda = solicitudIngreso.solicitarIngreso(
+    datosParaIngreso(luis, { documentos: documentosCompletos() })
+  );
+
+  assert.equal(primera.estado, 'Rechazada');
+  assert.equal(segunda.ok, true);
+  assert.equal(segunda.estado, 'Rechazada');
+  assert.notEqual(segunda.radicado, primera.radicado);
+  assert.equal(datos.obtenerDatos().solicitudes.length, 2);
 });
 
 test('documento inexistente y correo distinto devuelven el mismo rechazo genérico', () => {

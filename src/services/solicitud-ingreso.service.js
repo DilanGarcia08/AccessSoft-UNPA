@@ -113,6 +113,28 @@ function solicitarIngreso(datosEntrada) {
     };
   }
 
+  // D24 y RF2.2: evita duplicar ingresos en validación o ya aprobados.
+  const solicitudEnCurso = datos
+    .listarSolicitudesPorDocumento(aspirante.numero_documento)
+    .find(
+      (solicitud) =>
+        solicitud.tipo === 'Ingreso' &&
+        ['En validación', 'Aprobada'].includes(solicitud.estado)
+    );
+  if (solicitudEnCurso) {
+    bitacora.registrar(
+      'INGRESO_DUPLICADO_BLOQUEADO',
+      'aspirante',
+      `Radicado ${solicitudEnCurso.radicado}.`
+    );
+    return {
+      ok: false,
+      tipo: 'ya_en_curso',
+      radicado: solicitudEnCurso.radicado,
+      estado: solicitudEnCurso.estado,
+    };
+  }
+
   const programaInteresId = Number(formulario.programaInteresId);
   const programaExiste =
     Number.isSafeInteger(programaInteresId) &&

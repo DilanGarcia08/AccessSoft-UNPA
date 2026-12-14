@@ -12,6 +12,7 @@ const {
 const authRoutes = require('./src/routes/auth.routes');
 const inicioRoutes = require('./src/routes/inicioRoutes');
 const solicitudRoutes = require('./src/routes/solicitudRoutes');
+const solicitudIngresoRoutes = require('./src/routes/solicitud-ingreso.routes');
 
 const app = express();
 const sessionSecret = process.env.SESSION_SECRET;
@@ -46,6 +47,7 @@ app.use(express.static(path.join(__dirname, 'src', 'public')));
 app.use(bloqueaSiDebeCambiar);
 app.use(authRoutes);
 app.use(solicitudRoutes);
+app.use(solicitudIngresoRoutes);
 app.use(inicioRoutes);
 
 const puerto = process.env.PORT || 3000;

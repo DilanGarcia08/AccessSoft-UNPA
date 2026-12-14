@@ -25,7 +25,7 @@ function validarDatos(datos) {
     typeof datos !== 'object' ||
     SECCIONES.some((seccion) => !Array.isArray(datos[seccion]))
   ) {
-    throw new TypeError('El archivo de datos debe contener las seis colecciones JSON.');
+    throw new TypeError('El archivo de datos debe contener todas las colecciones JSON requeridas.');
   }
 }
 
