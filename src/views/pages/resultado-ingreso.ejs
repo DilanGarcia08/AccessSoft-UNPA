@@ -28,7 +28,7 @@
           </dl>
 
           <div class="acciones">
-            <a class="boton" href="/consultar-estado"><%= mensajes.TARJETA_CONSULTAR_ESTADO %></a>
+            <a class="boton" href="/consultar-estado?radicado=<%= encodeURIComponent(resultado.radicado) %>"><%= mensajes.TARJETA_CONSULTAR_ESTADO %></a>
             <a class="boton boton--secundario" href="/"><%= mensajes.BOTON_VOLVER_INICIO %></a>
           </div>
         <% } else { %>
@@ -82,7 +82,7 @@
           </dl>
 
           <div class="acciones">
-            <a class="boton" href="/consultar-estado"><%= mensajes.TARJETA_CONSULTAR_ESTADO %></a>
+            <a class="boton" href="/consultar-estado?radicado=<%= encodeURIComponent(resultado.radicado) %>"><%= mensajes.TARJETA_CONSULTAR_ESTADO %></a>
             <a class="boton boton--secundario" href="/"><%= mensajes.BOTON_VOLVER_INICIO %></a>
           </div>
         <% } %>

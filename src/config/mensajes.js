@@ -37,7 +37,11 @@ const mensajes = {
   AVISO_DOCUMENTOS_OPCIONALES: 'Los documentos no son obligatorios para enviar. Si faltan, la solicitud queda pendiente.',
   AVISO_ARCHIVOS_NO_CONSERVADOS: 'Los archivos no se conservaron. Selecciónalos de nuevo antes de enviar.',
   TITULO_CONSULTAR_ESTADO: 'Consultar estado',
-  CONSULTA_ESTADO_TEMPORAL: 'La consulta de estado estará disponible en la Parte 5C.',
+  TITULO_MIS_SOLICITUDES: 'Mis solicitudes',
+  TITULO_HISTORIAL: 'Historial',
+  LABEL_TIPO_SOLICITUD: 'Tipo',
+  AYUDA_RADICADO: 'El radicado tiene el formato SOL-2026-0001',
+  BOTON_CONSULTAR: 'Consultar',
   AYUDA_CORREO: 'Usa el correo registrado en Academusoft.',
   BOTON_ENVIAR_SOLICITUD: 'Enviar solicitud',
   BOTON_CANCELAR: 'Cancelar',
@@ -64,6 +68,8 @@ const mensajes = {
   SOLICITUD_YA_EN_CURSO: 'Ya tienes una solicitud en curso. Consulta su estado con el radicado.',
   DOCUMENTO_INVALIDO: 'El archivo debe ser PDF, JPG o PNG y pesar máximo 5 MB.',
   SOLICITUD_NO_ENCONTRADA: 'No encontramos una solicitud con los datos ingresados.',
+  // PROPUESTO: aviso informativo para estudiantes sin solicitudes (RF3.6).
+  SIN_SOLICITUDES: 'Aún no tienes solicitudes registradas.',
   // PROPUESTO: textos de interfaz para el flujo CU_002 y los paneles.
   LABEL_USUARIO_LOGIN: 'Usuario',
   LABEL_PASSWORD_LOGIN: 'Contraseña',

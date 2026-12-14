@@ -38,7 +38,8 @@ a {
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
-select:focus-visible {
+select:focus-visible,
+summary:focus-visible {
   outline: 3px solid var(--color-azul-marino);
   outline-offset: 4px;
 }
@@ -442,6 +443,72 @@ h1 {
 .estado--rechazada {
   background: #FCEDEA;
   color: #8F1D17;
+}
+
+.estado--neutro {
+  background: #F5F7FA;
+  color: #414A53;
+}
+
+.lista-solicitudes {
+  margin-block: 1.5rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.solicitud-desplegable {
+  background: var(--color-superficie);
+  border: 1px solid var(--color-bordes);
+  border-radius: 0.5rem;
+}
+
+.solicitud-desplegable summary {
+  padding: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: var(--color-azul-marino);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.detalle-solicitud {
+  padding-inline: 1rem;
+}
+
+.detalle-solicitud .resumen {
+  margin-top: 0;
+}
+
+.detalle-solicitud__historial {
+  margin-bottom: 1.25rem;
+}
+
+.detalle-solicitud__historial h2 {
+  color: var(--color-azul-marino);
+  font-size: 1.2rem;
+}
+
+.historial {
+  margin: 0;
+  padding-left: 1.5rem;
+}
+
+.historial__evento {
+  padding: 0.5rem 0 0.5rem 0.35rem;
+}
+
+.historial__evento time {
+  display: block;
+  color: var(--color-texto-secundario);
+  font-size: 0.9rem;
+}
+
+.historial__evento p {
+  margin: 0.2rem 0 0;
+  overflow-wrap: anywhere;
 }
 
 .seccion-documentos {

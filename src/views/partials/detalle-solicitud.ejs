@@ -1,0 +1,64 @@
+<article class="detalle-solicitud">
+  <dl class="resumen">
+    <div class="resumen__fila">
+      <dt><%= mensajes.LABEL_RADICADO %></dt>
+      <dd><%= solicitud.radicado %></dd>
+    </div>
+    <div class="resumen__fila">
+      <dt><%= mensajes.LABEL_TIPO_SOLICITUD %></dt>
+      <dd><%= solicitud.tipo %></dd>
+    </div>
+    <div class="resumen__fila">
+      <dt><%= mensajes.LABEL_FECHA_SOLICITUD %></dt>
+      <dd><%= solicitud.fechaPresentada %></dd>
+    </div>
+    <div class="resumen__fila">
+      <dt><%= mensajes.LABEL_ESTADO_SOLICITUD %></dt>
+      <dd>
+        <span class="estado <%= solicitud.estadoVisual.clase %>">
+          <span aria-hidden="true"><%= solicitud.estadoVisual.icono %></span>
+          <%= solicitud.estado %>
+        </span>
+      </dd>
+    </div>
+    <div class="resumen__fila">
+      <dt><%= mensajes.LABEL_OBSERVACIONES %></dt>
+      <dd><%= solicitud.observaciones || '—' %></dd>
+    </div>
+    <% if (solicitud.tipo === 'Ingreso') { %>
+      <div class="resumen__fila">
+        <dt><%= mensajes.LABEL_PROGRAMA_INTERES %></dt>
+        <dd><%= solicitud.programaInteres %></dd>
+      </div>
+      <div class="resumen__fila">
+        <dt><%= mensajes.LABEL_DOCUMENTOS_RECIBIDOS %></dt>
+        <dd>
+          <% if (solicitud.documentos.length > 0) { %>
+            <ul class="lista-documentos">
+              <% solicitud.documentos.forEach((documento) => { %>
+                <li>
+                  <%= documento.nombreArchivo %> (<%= documento.tamanoLegible %>)
+                </li>
+              <% }) %>
+            </ul>
+          <% } else { %>
+            —
+          <% } %>
+        </dd>
+      </div>
+    <% } %>
+  </dl>
+
+  <section class="detalle-solicitud__historial" aria-label="<%= mensajes.TITULO_HISTORIAL %>">
+    <h2><%= mensajes.TITULO_HISTORIAL %></h2>
+    <ol class="historial">
+      <% solicitud.historial.forEach((evento) => { %>
+        <li class="historial__evento">
+          <time datetime="<%= evento.fecha %>"><%= evento.fechaPresentada %></time>
+          <strong><%= evento.estado %></strong>
+          <p><%= evento.observacion || '—' %></p>
+        </li>
+      <% }) %>
+    </ol>
+  </section>
+</article>

@@ -178,7 +178,7 @@ test('el resultado de solicitud duplicada informa el radicado y no muestra formu
   assert.match(html, new RegExp(mensajes.SOLICITUD_YA_EN_CURSO));
   assert.match(html, /En validación/);
   assert.match(html, /SOL-\d{4}-\d{4}/);
-  assert.match(html, /href="\/consultar-estado"/);
+  assert.match(html, /href="\/consultar-estado\?radicado=SOL-\d{4}-\d{4}"/);
   assert.match(html, /href="\/"/);
   assert.doesNotMatch(html, /<form\b/i);
   assert.equal(datos.obtenerDatos().solicitudes.length, totalAntesDelDuplicado);

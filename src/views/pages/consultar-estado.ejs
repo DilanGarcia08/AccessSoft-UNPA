@@ -4,17 +4,91 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#1F4E8C">
-    <title><%= mensajes.TITULO_CONSULTAR_ESTADO %> | AccessSoft UNPA</title>
+    <title><%= modo === 'mis-solicitudes' ? mensajes.TITULO_MIS_SOLICITUDES : mensajes.TITULO_CONSULTAR_ESTADO %> | AccessSoft UNPA</title>
     <link rel="stylesheet" href="/css/estilos.css">
   </head>
   <body>
     <%- include('../partials/encabezado') %>
 
-    <main class="contenedor contenido contenido--pendiente">
-      <section class="tarjeta tarjeta--pendiente" aria-labelledby="titulo-consultar-estado">
-        <h1 id="titulo-consultar-estado"><%= mensajes.TITULO_CONSULTAR_ESTADO %></h1>
-        <p><%= mensajes.CONSULTA_ESTADO_TEMPORAL %></p>
-        <a class="boton" href="/"><%= mensajes.BOTON_VOLVER_INICIO %></a>
+    <main class="contenedor contenido">
+      <section class="panel panel--consulta" aria-labelledby="titulo-consulta">
+        <h1 id="titulo-consulta"><%= modo === 'mis-solicitudes' ? mensajes.TITULO_MIS_SOLICITUDES : mensajes.TITULO_CONSULTAR_ESTADO %></h1>
+
+        <% if (alerta) { %>
+          <%- include('../partials/alerta', { tipo: alertaTipo, mensaje: alerta }) %>
+        <% } %>
+
+        <% if (modo === 'mis-solicitudes') { %>
+          <% if (solicitudes.length > 0) { %>
+            <section class="lista-solicitudes" aria-label="<%= mensajes.TITULO_MIS_SOLICITUDES %>">
+              <% solicitudes.forEach((solicitud) => { %>
+                <details class="solicitud-desplegable">
+                  <summary>
+                    <span><%= mensajes.LABEL_RADICADO %>: <%= solicitud.radicado %></span>
+                    <span class="estado <%= solicitud.estadoVisual.clase %>">
+                      <span aria-hidden="true"><%= solicitud.estadoVisual.icono %></span>
+                      <%= solicitud.estado %>
+                    </span>
+                  </summary>
+                  <%- include('../partials/detalle-solicitud', { solicitud, mensajes }) %>
+                </details>
+              <% }) %>
+            </section>
+          <% } %>
+
+          <div class="acciones">
+            <a class="boton" href="/panel"><%= mensajes.BOTON_IR_PANEL %></a>
+          </div>
+        <% } else { %>
+          <form class="formulario formulario--una-columna" action="/consultar-estado" method="post" novalidate>
+            <div class="campo">
+              <label for="radicado"><%= mensajes.LABEL_RADICADO %></label>
+              <input
+                id="radicado"
+                name="radicado"
+                type="text"
+                value="<%= datos.radicado || '' %>"
+                required
+                aria-invalid="<%= errores.radicado ? 'true' : 'false' %>"
+                aria-describedby="ayuda-radicado<%= errores.radicado ? ' error-radicado' : '' %>"
+              >
+              <p class="campo__ayuda" id="ayuda-radicado"><%= mensajes.AYUDA_RADICADO %></p>
+              <% if (errores.radicado) { %>
+                <p class="campo__error" id="error-radicado" role="alert"><%= mensajes.CAMPO_OBLIGATORIO %></p>
+              <% } %>
+            </div>
+
+            <div class="campo">
+              <label for="numeroDocumento"><%= mensajes.LABEL_NUMERO_DOCUMENTO %></label>
+              <input
+                id="numeroDocumento"
+                name="numeroDocumento"
+                type="text"
+                autocomplete="off"
+                value="<%= datos.numeroDocumento || '' %>"
+                required
+                aria-invalid="<%= errores.numeroDocumento ? 'true' : 'false' %>"
+                aria-describedby="ayuda-numeroDocumento<%= errores.numeroDocumento ? ' error-numeroDocumento' : '' %>"
+              >
+              <p class="campo__ayuda" id="ayuda-numeroDocumento"><%= mensajes.AYUDA_NUMERO_DOCUMENTO %></p>
+              <% if (errores.numeroDocumento) { %>
+                <p class="campo__error" id="error-numeroDocumento" role="alert"><%= mensajes.CAMPO_OBLIGATORIO %></p>
+              <% } %>
+            </div>
+
+            <div class="acciones formulario__acciones">
+              <button class="boton" type="submit"><%= mensajes.BOTON_CONSULTAR %></button>
+            </div>
+          </form>
+
+          <% if (solicitud) { %>
+            <%- include('../partials/detalle-solicitud', { solicitud, mensajes }) %>
+          <% } %>
+
+          <div class="acciones">
+            <a class="boton boton--secundario" href="/"><%= mensajes.BOTON_VOLVER_INICIO %></a>
+          </div>
+        <% } %>
       </section>
     </main>
 

@@ -52,6 +52,7 @@ Fuera de este bloque: aprobar o rechazar manualmente (CU_007, Bloque 4), crear e
 - **D22. Qué NO hay todavía.** No se pueden agregar documentos a una solicitud pendiente ya registrada. Según D24, para corregirla se envía una nueva solicitud con todos los documentos.
 - **D23. Navegación de CU_005 y CU_006.** Las tarjetas «Nueva solicitud» y «Consultar estado» del Inicio llevan a CU_005 y CU_006, respectivamente. El panel del estudiante conserva únicamente «Consultar estado», ya que CU_005 está dirigido a aspirantes.
 - **D24. Solicitudes de ingreso duplicadas.** Después de validar la identidad, si el mismo documento ya tiene una solicitud `Ingreso` en estado «En validación» o «Aprobada», no se registra otra y se informa el radicado y estado existentes. Las solicitudes «Pendiente» y «Rechazada» permiten un nuevo envío; una solicitud pendiente se corrige enviando una nueva con todos los documentos, no agregándolos a la anterior.
+- **D25. Consulta de solicitudes (CU_006).** El administrador no utiliza esta pantalla. La búsqueda pública por radicado y número de documento es idempotente y renderiza el resultado en la misma respuesta, sin PRG. El número de documento nunca se obtiene de la URL; para estudiantes autenticados se toma exclusivamente de la sesión.
 
 ## 5. Modelo de datos (adiciones)
 
@@ -77,7 +78,7 @@ Fuera de este bloque: aprobar o rechazar manualmente (CU_007, Bloque 4), crear e
 
 | Requisito | Vista | Servicio / archivo |
 |---|---|---|
-| RF2.1, RF3.1 | solicitar-ingreso | solicitud-ingreso.controller |
-| RF2.2, RF3.3 | solicitar-ingreso (error) | admisiones.service |
-| RF3.2 | resultado-ingreso | solicitud-ingreso.service |
-| RF3.6 | consultar-estado, mis-solicitudes | consulta-solicitud.service |
+| RF2.1, RF3.1 | pages/solicitar-ingreso.ejs | controllers/solicitud-ingreso.controller.js |
+| RF2.2, RF3.3 | pages/solicitar-ingreso.ejs (error) | services/solicitud-ingreso.service.js |
+| RF3.2 | pages/resultado-ingreso.ejs | services/solicitud-ingreso.service.js |
+| RF3.6 | pages/consultar-estado.ejs, partials/detalle-solicitud.ejs | controllers/consulta-solicitud.controller.js, services/consulta-solicitud.service.js |
