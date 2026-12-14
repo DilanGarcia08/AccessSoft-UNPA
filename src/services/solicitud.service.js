@@ -170,12 +170,21 @@ function solicitarCuenta(datos) {
     fecha_bloqueos: null,
     bloqueo_manual: 0,
   };
+  const fechaSolicitud = new Date().toISOString();
   const nuevaSolicitud = {
     radicado,
     numero_documento: estudiante.numero_documento,
+    tipo: 'Cuenta',
     estado: 'Aprobada',
-    fecha_solicitud: new Date().toISOString(),
+    fecha_solicitud: fechaSolicitud,
     observaciones: '',
+    historial: [
+      {
+        fecha: fechaSolicitud,
+        estado: 'Aprobada',
+        observacion: '',
+      },
+    ],
   };
 
   datosRepositorio.guardarUsuario(nuevoUsuario);

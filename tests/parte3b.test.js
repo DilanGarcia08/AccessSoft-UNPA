@@ -208,6 +208,8 @@ test('Juan Pérez muestra la clave demo y permite iniciar sesión con cambio obl
   assert.equal(estado.correos[0].destinatario, 'jperez@unpa.edu.co');
   assert.equal(estado.correos[0].estado, 'Enviada');
   assert.equal(estado.solicitudes.length, 1);
+  assert.equal(estado.solicitudes[0].tipo, 'Cuenta');
+  assert.equal(estado.solicitudes[0].historial[0].estado, 'Aprobada');
 });
 
 test('con DEMO_MOSTRAR_PASSWORD=0 no devuelve ni renderiza la clave temporal', () => {

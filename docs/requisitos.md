@@ -131,3 +131,5 @@ Los datos se guardan en el archivo local `db/datos.json`, que contiene una colec
 | RF2.6, CU_004, D11 | inicio (aviso), iniciar-sesion (aviso), encabezado (botón de cierre) | auth.controller, controlarActividad |
 | RF4.2, RF4.3 | (sin vista) | correo.service |
 | RF5.3 | (sin vista; se consulta en CU_011) | `agregarBitacora` en src/repositories/datos.js |
+
+Requisitos del Bloque 2: [docs/requisitos-bloque2.md](./requisitos-bloque2.md).

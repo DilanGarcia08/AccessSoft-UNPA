@@ -3,6 +3,14 @@
 require('dotenv').config();
 
 const reglas = {
+  // D17 PROPUESTO: requisitos automáticos de admisión para CU_005.
+  DOCUMENTOS_REQUERIDOS: [
+    'Documento de identidad',
+    'Diploma o acta de grado de bachiller',
+    'Resultados de las pruebas Saber 11',
+  ],
+  PUNTAJE_MINIMO_ADMISION: 250,
+
   // Solo prototipo: en un sistema real la contraseña solo se entrega por correo (RF4.2).
   MOSTRAR_PASSWORD_DEMO: process.env.DEMO_MOSTRAR_PASSWORD !== '0',
 

@@ -11,13 +11,14 @@ const rutaDatos = path.resolve(
 const SECCIONES = [
   'programas',
   'estudiantes',
+  'aspirantes',
   'usuarios',
   'solicitudes',
   'correos',
   'bitacora',
 ];
 
-// RF5.3: valida que el archivo contenga las seis colecciones requeridas.
+// RF5.3: valida que el archivo contenga todas las colecciones requeridas.
 function validarDatos(datos) {
   if (
     !datos ||
@@ -104,6 +105,15 @@ function buscarEstudiante(tipo, numero) {
     ...estudiante,
     programa: programa?.nombre || null,
   };
+}
+
+// RF2.2 y RF3.3: busca el registro simulado de Admisiones por documento.
+function buscarAspirante(tipo, numero) {
+  const aspirante = leerDatos().aspirantes.find(
+    (registro) =>
+      registro.tipo_documento === tipo && registro.numero_documento === numero
+  );
+  return aspirante ? { ...aspirante } : null;
 }
 
 // RF2.3: busca una cuenta por su nombre de usuario.
@@ -220,13 +230,14 @@ function guardarSolicitud(solicitud) {
     throw new Error('El radicado de la solicitud ya existe.');
   }
 
+  const registrosPersona =
+    solicitud.tipo === 'Ingreso' ? datos.aspirantes : datos.estudiantes;
   if (
-    !datos.estudiantes.some(
-      (estudiante) =>
-        estudiante.numero_documento === solicitud.numero_documento
+    !registrosPersona.some(
+      (persona) => persona.numero_documento === solicitud.numero_documento
     )
   ) {
-    throw new Error('No existe el estudiante asociado a la solicitud.');
+    throw new Error('No existe la persona asociada a la solicitud.');
   }
 
   const guardada = {
@@ -237,6 +248,21 @@ function guardarSolicitud(solicitud) {
   datos.solicitudes.push(guardada);
   guardarDatos(datos);
   return { ...guardada };
+}
+
+// RF3.6: lista únicamente las solicitudes del documento indicado, de más reciente a más antigua.
+function listarSolicitudesPorDocumento(numero) {
+  return leerDatos()
+    .solicitudes
+    .filter((solicitud) => solicitud.numero_documento === numero)
+    .sort((a, b) => {
+      const fechaA = Date.parse(a.fecha_solicitud || a.fecha || '');
+      const fechaB = Date.parse(b.fecha_solicitud || b.fecha || '');
+      const tiempoA = Number.isFinite(fechaA) ? fechaA : 0;
+      const tiempoB = Number.isFinite(fechaB) ? fechaB : 0;
+      return tiempoB - tiempoA;
+    })
+    .map((solicitud) => structuredClone(solicitud));
 }
 
 // RF4.2 y RF4.3: guarda un correo simulado completo.
@@ -284,12 +310,14 @@ module.exports = {
   obtenerDatos,
   listarProgramas,
   buscarEstudiante,
+  buscarAspirante,
   buscarUsuario,
   usuarioPorDocumento,
   usuarioPorId,
   guardarUsuario,
   siguienteRadicado,
   guardarSolicitud,
+  listarSolicitudesPorDocumento,
   guardarCorreo,
   agregarBitacora,
 };

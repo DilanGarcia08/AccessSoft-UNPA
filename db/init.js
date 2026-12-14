@@ -16,6 +16,10 @@ function inicializar() {
     });
   }
 
+  if (!Array.isArray(seed.aspirantes)) {
+    throw new TypeError('El archivo seed debe incluir la sección aspirantes.');
+  }
+
   datos.inicializarDatos(seed);
   datos.guardarUsuario({
     usuario: 'cmejia',

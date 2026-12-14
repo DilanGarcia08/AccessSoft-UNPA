@@ -48,6 +48,32 @@
       "estado_academico": "Activo"
     }
   ],
+  "aspirantes": [
+    {
+      "id": 1,
+      "tipo_documento": "CC",
+      "numero_documento": "1.098.111.222",
+      "primer_nombre": "Ana",
+      "segundo_nombre": "Lucía",
+      "primer_apellido": "Torres",
+      "segundo_apellido": "Rivas",
+      "correo": "atorres@correo.com",
+      "estado_admision": "Admitido",
+      "puntaje": 320
+    },
+    {
+      "id": 2,
+      "tipo_documento": "CC",
+      "numero_documento": "1.098.333.444",
+      "primer_nombre": "Luis",
+      "segundo_nombre": "Fernando",
+      "primer_apellido": "Caicedo",
+      "segundo_apellido": "Mina",
+      "correo": "lcaicedo@correo.com",
+      "estado_admision": "En proceso",
+      "puntaje": 180
+    }
+  ],
   "usuarios": [],
   "solicitudes": [],
   "correos": [],

@@ -41,6 +41,13 @@ const mensajes = {
   TITULO_CUENTA_EXISTENTE: 'Ya tienes una cuenta',
   ENLACE_OLVIDO_CONTRASENA: '¿Olvidó su contraseña?',
   TITULO_INICIO_SESION: 'Iniciar sesión',
+  // PROPUESTO: mensajes de validación y consulta de CU_005/CU_006.
+  ASPIRANTE_NO_ENCONTRADO: 'No encontramos un registro de admisión con los datos ingresados. Verifica la información e inténtalo de nuevo.',
+  INGRESO_EN_VALIDACION: 'Solicitud registrada. Está en validación por la Oficina de Sistemas.',
+  INGRESO_PENDIENTE: 'Solicitud registrada, pero faltan documentos. Tu solicitud queda pendiente.',
+  INGRESO_RECHAZADA: 'Tu solicitud no cumple los requisitos de admisión.',
+  DOCUMENTO_INVALIDO: 'El archivo debe ser PDF, JPG o PNG y pesar máximo 5 MB.',
+  SOLICITUD_NO_ENCONTRADA: 'No encontramos una solicitud con los datos ingresados.',
   // PROPUESTO: textos de interfaz para el flujo CU_002 y los paneles.
   LABEL_USUARIO_LOGIN: 'Usuario',
   LABEL_PASSWORD_LOGIN: 'Contraseña',
