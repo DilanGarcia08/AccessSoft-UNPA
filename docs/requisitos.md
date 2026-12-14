@@ -101,6 +101,8 @@ Además, por ser transversales a estos casos de uso: RF5.3 (bitácora), RF4.2 y 
 - **D10. Usuario inexistente en el inicio de sesión.** Se devuelve el mismo resultado de credenciales incorrectas que para un usuario existente, sin revelar si la cuenta está registrada. El contador de intentos para usuarios inexistentes se conserva en la sesión y no supera `MAX_INTENTOS_FALLIDOS`.
 - **D11. Expiración de sesión por inactividad.** La última actividad se guarda en `ultimaActividad` dentro de la sesión. La cookie dura más que `SESION_MINUTOS` para permitir detectar y avisar que la sesión expiró por inactividad.
 - **D12. Desbloqueo manual.** El documento no define un caso de uso para el desbloqueo manual de cuentas; queda propuesto para el Bloque 4.
+- **D13. Contraseña temporal visible en el prototipo.** Se muestra en la pantalla de solicitud exitosa para facilitar las pruebas, salvo que `DEMO_MOSTRAR_PASSWORD=0` en `.env`. Solo se devuelve en el resultado PRG de una sola vez; se guarda hasheada en `usuarios` y en texto claro únicamente en `correos_simulados` (D4), nunca en solicitudes ni en bitácora. En un sistema real se entrega solo por correo (RF4.2).
+- **D14. Inicio público y sesión activa.** El inicio público solo se muestra a usuarios sin sesión. Con sesión activa se redirige al panel correspondiente según el rol; con contraseña temporal pendiente se redirige al cambio obligatorio de contraseña.
 
 ## 7. Modelo de datos en repositorio JSON (Bloque 1)
 

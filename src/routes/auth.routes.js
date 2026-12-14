@@ -3,12 +3,17 @@ const authController = require('../controllers/auth.controller');
 const {
   requiereSesion,
   requiereRol,
+  redirigirSiHaySesion,
 } = require('../middlewares/sesion.middleware');
 
 const router = express.Router();
 
 // CU_002: inicio de sesión, bloqueo y cambio obligatorio de contraseña.
-router.get('/iniciar-sesion', authController.mostrarInicioSesion);
+router.get(
+  '/iniciar-sesion',
+  redirigirSiHaySesion,
+  authController.mostrarInicioSesion
+);
 router.post('/iniciar-sesion', authController.procesarInicioSesion);
 router.get('/cuenta-bloqueada', authController.mostrarCuentaBloqueada);
 router.get(

@@ -1,21 +1,25 @@
-const db = require('../config/db');
+const datos = require('../repositories/datos');
 const mensajes = require('../config/mensajes');
 const bitacora = require('./bitacora.service');
 
 // RF4.2 y RF4.3: simula el envío y registra explícitamente los fallos.
 function enviar(destinatario, asunto, cuerpo) {
   try {
-    db.prepare(`
-      INSERT INTO correos_simulados (destinatario, asunto, cuerpo, estado)
-      VALUES (?, ?, ?, ?)
-    `).run(destinatario, asunto, cuerpo, 'Enviada');
+    datos.guardarCorreo({
+      destinatario,
+      asunto,
+      cuerpo,
+      estado: 'Enviada',
+    });
 
     return { ok: true };
   } catch (error) {
-    db.prepare(`
-      INSERT INTO correos_simulados (destinatario, asunto, cuerpo, estado)
-      VALUES (?, ?, ?, ?)
-    `).run(destinatario, asunto, cuerpo, 'Fallida');
+    datos.guardarCorreo({
+      destinatario,
+      asunto,
+      cuerpo,
+      estado: 'Fallida',
+    });
     bitacora.registrar(
       'Correo fallido',
       'sistema',

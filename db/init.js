@@ -1,68 +1,55 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const bcrypt = require('bcryptjs');
+const datos = require('../src/repositories/datos');
+const credenciales = require('../src/services/credenciales.service');
 
-const raizProyecto = path.resolve(__dirname, '..');
-require('dotenv').config({ path: path.join(raizProyecto, '.env') });
+const rutaSeed = path.join(__dirname, 'seed.json');
 
-const rutaConfigurada = process.env.DB_PATH || 'db/accessoft.db';
-const rutaBaseDatos = path.resolve(raizProyecto, rutaConfigurada);
-
-fs.mkdirSync(path.dirname(rutaBaseDatos), { recursive: true });
-
-if (fs.existsSync(rutaBaseDatos)) {
-  fs.unlinkSync(rutaBaseDatos);
-}
-
-const db = require('../src/config/db');
-const rutaSchema = path.join(__dirname, 'schema.sql');
-const rutaSeed = path.join(__dirname, 'seed.sql');
-
-try {
-  db.exec(fs.readFileSync(rutaSchema, 'utf8'));
-  db.exec(fs.readFileSync(rutaSeed, 'utf8'));
-
-  const insertarUsuario = db.prepare(`
-    INSERT INTO usuarios (
-      usuario,
-      password_hash,
-      rol,
-      numero_documento,
-      estado,
-      debe_cambiar_password
-    ) VALUES (?, ?, ?, ?, ?, ?)
-  `);
-
-  insertarUsuario.run(
-    'cmejia',
-    bcrypt.hashSync('Cmejia#2026', 10),
-    'estudiante',
-    '1.130.987.654',
-    'Activo',
-    0
-  );
-  insertarUsuario.run(
-    'admin',
-    bcrypt.hashSync('Admin#2026a', 10),
-    'administrador',
-    null,
-    'Activo',
-    0
-  );
-
-  const conteos = {
-    programas: 'SELECT COUNT(*) AS cantidad FROM programas',
-    estudiantes_academusoft: 'SELECT COUNT(*) AS cantidad FROM estudiantes_academusoft',
-    usuarios: 'SELECT COUNT(*) AS cantidad FROM usuarios',
-    solicitudes: 'SELECT COUNT(*) AS cantidad FROM solicitudes',
-    correos_simulados: 'SELECT COUNT(*) AS cantidad FROM correos_simulados',
-    bitacora: 'SELECT COUNT(*) AS cantidad FROM bitacora',
-  };
-
-  for (const [tabla, consulta] of Object.entries(conteos)) {
-    const resultado = db.prepare(consulta).get();
-    console.log(`${tabla}: ${resultado.cantidad} fila(s)`);
+// RF5.3: recrea las colecciones de ejemplo y crea las cuentas de prueba hasheadas.
+function inicializar() {
+  let seed;
+  try {
+    seed = JSON.parse(fs.readFileSync(rutaSeed, 'utf8'));
+  } catch (error) {
+    throw new Error(`No se pudo cargar el archivo seed ${rutaSeed}.`, {
+      cause: error,
+    });
   }
-} finally {
-  db.close();
+
+  datos.inicializarDatos(seed);
+  datos.guardarUsuario({
+    usuario: 'cmejia',
+    password_hash: credenciales.hashear('Cmejia#2026'),
+    rol: 'estudiante',
+    numero_documento: '1.130.987.654',
+    estado: 'Activo',
+    debe_cambiar_password: 0,
+    password_temporal_vence: null,
+    intentos_fallidos: 0,
+    bloqueado_hasta: null,
+    bloqueos_hoy: 0,
+    fecha_bloqueos: null,
+    bloqueo_manual: 0,
+  });
+  datos.guardarUsuario({
+    usuario: 'admin',
+    password_hash: credenciales.hashear('Admin#2026a'),
+    rol: 'administrador',
+    numero_documento: null,
+    estado: 'Activo',
+    debe_cambiar_password: 0,
+    password_temporal_vence: null,
+    intentos_fallidos: 0,
+    bloqueado_hasta: null,
+    bloqueos_hoy: 0,
+    fecha_bloqueos: null,
+    bloqueo_manual: 0,
+  });
+
+  const colecciones = datos.obtenerDatos();
+  for (const [seccion, registros] of Object.entries(colecciones)) {
+    console.log(`${seccion}: ${registros.length} registro(s)`);
+  }
 }
+
+inicializar();

@@ -1,20 +1,7 @@
-const db = require('../config/db');
+const datos = require('../repositories/datos');
 const reglas = require('../config/reglas');
 const bitacora = require('./bitacora.service');
 const credenciales = require('./credenciales.service');
-
-// RF2.3 y RF2.5: agrupa cambios de autenticación y bitácora en una transacción.
-function enTransaccion(operacion) {
-  db.exec('BEGIN');
-  try {
-    const resultado = operacion();
-    db.exec('COMMIT');
-    return resultado;
-  } catch (error) {
-    db.exec('ROLLBACK');
-    throw error;
-  }
-}
 
 // D10 y RF2.5: limita el contador de intentos para usuarios inexistentes.
 function siguienteIntentoSesion(intentoSesion) {
@@ -40,57 +27,57 @@ function registrarFallo(usuario, ahora) {
     reglas.MAX_INTENTOS_FALLIDOS
   );
 
-  return enTransaccion(() => {
+  if (intento < reglas.MAX_INTENTOS_FALLIDOS) {
+    datos.guardarUsuario({
+      ...usuario,
+      intentos_fallidos: intento,
+    });
     bitacora.registrar(
       'LOGIN_FALLIDO',
       usuario.usuario,
       `Intento fallido ${intento}.`
     );
+    return {
+      ok: false,
+      tipo: 'credenciales',
+      intento,
+    };
+  }
 
-    if (intento < reglas.MAX_INTENTOS_FALLIDOS) {
-      db.prepare('UPDATE usuarios SET intentos_fallidos = ? WHERE id = ?').run(
-        intento,
-        usuario.id
-      );
-      return {
-        ok: false,
-        tipo: 'credenciales',
-        intento,
-      };
-    }
+  const fechaHoy = ahora.toISOString().slice(0, 10);
+  const bloqueosHoy =
+    String(usuario.fecha_bloqueos || '').slice(0, 10) === fechaHoy
+      ? usuario.bloqueos_hoy + 1
+      : 1;
+  const bloqueoManual = bloqueosHoy > reglas.MAX_BLOQUEOS_POR_DIA;
+  const hasta = new Date(
+    ahora.getTime() + reglas.BLOQUEO_MINUTOS * 60 * 1000
+  ).toISOString();
 
-    const fechaHoy = ahora.toISOString().slice(0, 10);
-    const bloqueosHoy =
-      String(usuario.fecha_bloqueos || '').slice(0, 10) === fechaHoy
-        ? usuario.bloqueos_hoy + 1
-        : 1;
-    const bloqueoManual = bloqueosHoy > reglas.MAX_BLOQUEOS_POR_DIA;
-    const hasta = new Date(
-      ahora.getTime() + reglas.BLOQUEO_MINUTOS * 60 * 1000
-    ).toISOString();
-
-    db.prepare(`
-      UPDATE usuarios
-      SET intentos_fallidos = 0,
-          bloqueado_hasta = ?,
-          bloqueos_hoy = ?,
-          fecha_bloqueos = ?,
-          bloqueo_manual = ?
-      WHERE id = ?
-    `).run(hasta, bloqueosHoy, fechaHoy, bloqueoManual ? 1 : 0, usuario.id);
-
-    bitacora.registrar(
-      bloqueoManual ? 'CUENTA_BLOQUEADA_ADMIN' : 'CUENTA_BLOQUEADA',
-      usuario.usuario,
-      bloqueoManual
-        ? 'Se requiere desbloqueo manual por superar los bloqueos diarios.'
-        : `Bloqueo temporal hasta ${hasta}.`
-    );
-
-    return bloqueoManual
-      ? { ok: false, tipo: 'bloqueo_admin' }
-      : { ok: false, tipo: 'bloqueado', hasta };
+  datos.guardarUsuario({
+    ...usuario,
+    intentos_fallidos: 0,
+    bloqueado_hasta: hasta,
+    bloqueos_hoy: bloqueosHoy,
+    fecha_bloqueos: fechaHoy,
+    bloqueo_manual: bloqueoManual ? 1 : 0,
   });
+  bitacora.registrar(
+    'LOGIN_FALLIDO',
+    usuario.usuario,
+    `Intento fallido ${intento}.`
+  );
+  bitacora.registrar(
+    bloqueoManual ? 'CUENTA_BLOQUEADA_ADMIN' : 'CUENTA_BLOQUEADA',
+    usuario.usuario,
+    bloqueoManual
+      ? 'Se requiere desbloqueo manual por superar los bloqueos diarios.'
+      : `Bloqueo temporal hasta ${hasta}.`
+  );
+
+  return bloqueoManual
+    ? { ok: false, tipo: 'bloqueo_admin' }
+    : { ok: false, tipo: 'bloqueado', hasta };
 }
 
 // CU_002, RF2.3, RF2.5, RN-03 y RN-04: autentica y actualiza bloqueos con tiempo inyectable.
@@ -108,16 +95,7 @@ function iniciarSesion(usuario, password, ahora = new Date(), intentoSesion = 0)
     throw new TypeError('La fecha de autenticación debe ser una fecha válida.');
   }
 
-  const cuenta = db
-    .prepare(`
-      SELECT id, usuario, password_hash, rol, numero_documento, estado,
-             debe_cambiar_password, password_temporal_vence,
-             intentos_fallidos, bloqueado_hasta, bloqueos_hoy,
-             fecha_bloqueos, bloqueo_manual
-      FROM usuarios
-      WHERE usuario = ?
-    `)
-    .get(usuario.trim());
+  const cuenta = datos.buscarUsuario(usuario.trim());
 
   if (!cuenta) {
     return {
@@ -141,15 +119,9 @@ function iniciarSesion(usuario, password, ahora = new Date(), intentoSesion = 0)
       };
     }
 
-    enTransaccion(() => {
-      db.prepare(`
-        UPDATE usuarios
-        SET bloqueado_hasta = NULL, intentos_fallidos = 0
-        WHERE id = ?
-      `).run(cuenta.id);
-    });
     cuenta.bloqueado_hasta = null;
     cuenta.intentos_fallidos = 0;
+    datos.guardarUsuario(cuenta);
   }
 
   if (!credenciales.verificar(password, cuenta.password_hash)) {
@@ -161,36 +133,35 @@ function iniciarSesion(usuario, password, ahora = new Date(), intentoSesion = 0)
     debeCambiarPassword &&
     temporalVencida(cuenta.password_temporal_vence, ahora);
 
-  return enTransaccion(() => {
-    db.prepare('UPDATE usuarios SET intentos_fallidos = 0 WHERE id = ?').run(
-      cuenta.id
-    );
-
-    if (contraseñaTemporalExpirada) {
-      bitacora.registrar(
-        'LOGIN_TEMPORAL_EXPIRADA',
-        cuenta.usuario,
-        'La contraseña temporal venció antes del inicio de sesión.'
-      );
-      return { ok: false, tipo: 'temporal_expirada' };
-    }
-
-    bitacora.registrar(
-      'LOGIN_EXITOSO',
-      cuenta.usuario,
-      'Inicio de sesión correcto.'
-    );
-    return {
-      ok: true,
-      usuario: {
-        id: cuenta.id,
-        usuario: cuenta.usuario,
-        rol: cuenta.rol,
-        numeroDocumento: cuenta.numero_documento,
-      },
-      debeCambiarPassword,
-    };
+  datos.guardarUsuario({
+    ...cuenta,
+    intentos_fallidos: 0,
   });
+
+  if (contraseñaTemporalExpirada) {
+    bitacora.registrar(
+      'LOGIN_TEMPORAL_EXPIRADA',
+      cuenta.usuario,
+      'La contraseña temporal venció antes del inicio de sesión.'
+    );
+    return { ok: false, tipo: 'temporal_expirada' };
+  }
+
+  bitacora.registrar(
+    'LOGIN_EXITOSO',
+    cuenta.usuario,
+    'Inicio de sesión correcto.'
+  );
+  return {
+    ok: true,
+    usuario: {
+      id: cuenta.id,
+      usuario: cuenta.usuario,
+      rol: cuenta.rol,
+      numeroDocumento: cuenta.numero_documento,
+    },
+    debeCambiarPassword,
+  };
 }
 
 module.exports = {

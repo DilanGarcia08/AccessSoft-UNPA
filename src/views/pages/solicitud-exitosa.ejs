@@ -31,6 +31,15 @@
             <dt><%= mensajes.LABEL_CORREO %></dt>
             <dd><%= resultado.correo %></dd>
           </div>
+          <% if (resultado.passwordTemporal) { %>
+            <div class="resumen__password-demo">
+              <dt><%= mensajes.LABEL_PASSWORD_TEMPORAL %></dt>
+              <dd>
+                <code class="resumen__password-valor"><%= resultado.passwordTemporal %></code>
+                <p class="resumen__password-nota"><%= mensajes.NOTA_PASSWORD_TEMPORAL_DEMO %></p>
+              </dd>
+            </div>
+          <% } %>
         </dl>
 
         <p class="aviso-vigencia"><%= mensajes.vigenciaTemporal(fechaVencimiento) %></p>

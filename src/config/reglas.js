@@ -3,6 +3,9 @@
 require('dotenv').config();
 
 const reglas = {
+  // Solo prototipo: en un sistema real la contraseña solo se entrega por correo (RF4.2).
+  MOSTRAR_PASSWORD_DEMO: process.env.DEMO_MOSTRAR_PASSWORD !== '0',
+
   // RN-04: control de intentos fallidos y bloqueo temporizado
   MAX_INTENTOS_FALLIDOS: 3,
   // En desarrollo puedes poner BLOQUEO_MIN=1 en .env para no esperar 15 minutos.

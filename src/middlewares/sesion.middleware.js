@@ -50,9 +50,14 @@ function controlarActividad(req, res, next) {
 
 // RN-03: no permite usar funcionalidades mientras se requiera cambiar la clave temporal.
 function bloqueaSiDebeCambiar(req, res, next) {
+  const rutaPublicaConRedireccion =
+    req.method === 'GET' &&
+    ['/', '/iniciar-sesion', '/solicitar-cuenta'].includes(req.path);
+
   if (
     req.session.usuario &&
     req.session.debeCambiarPassword &&
+    !rutaPublicaConRedireccion &&
     req.path !== '/cambiar-password' &&
     req.path !== '/cerrar-sesion'
   ) {
@@ -60,6 +65,28 @@ function bloqueaSiDebeCambiar(req, res, next) {
   }
 
   next();
+}
+
+// RF2.6 y CU_004: evita mostrar páginas públicas a usuarios con sesión activa.
+function redirigirSiHaySesion(req, res, next) {
+  const usuario = req.session.usuario;
+  if (!usuario) {
+    return next();
+  }
+
+  if (req.session.debeCambiarPassword) {
+    return res.redirect('/cambiar-password');
+  }
+
+  if (usuario.rol === 'administrador') {
+    return res.redirect('/panel-administrativo');
+  }
+
+  if (usuario.rol === 'estudiante') {
+    return res.redirect('/panel');
+  }
+
+  return next();
 }
 
 // RF2.3: protege rutas que requieren una sesión autenticada.
@@ -91,4 +118,5 @@ module.exports = {
   requiereSesion,
   requiereRol,
   bloqueaSiDebeCambiar,
+  redirigirSiHaySesion,
 };

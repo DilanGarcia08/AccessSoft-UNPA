@@ -4,45 +4,55 @@ const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 const bcrypt = require('bcryptjs');
+const ejs = require('ejs');
+const { spawnSync } = require('node:child_process');
 
 const directorioTemporal = fs.mkdtempSync(
   path.join(os.tmpdir(), 'accesssoft-parte3b-')
 );
-const rutaAnterior = process.env.DB_PATH;
-process.env.DB_PATH = path.join(directorioTemporal, 'pruebas.db');
+const rutaAnterior = process.env.DATA_PATH;
+const entornoAnterior = process.env.NODE_ENV;
+const demoPasswordAnterior = process.env.DEMO_MOSTRAR_PASSWORD;
+process.env.DATA_PATH = path.join(directorioTemporal, 'datos.json');
 process.env.NODE_ENV = 'test';
+process.env.DEMO_MOSTRAR_PASSWORD = '1';
 
-const db = require('../src/config/db');
-db.exec(fs.readFileSync(path.join(__dirname, '..', 'db', 'schema.sql'), 'utf8'));
-db.exec(fs.readFileSync(path.join(__dirname, '..', 'db', 'seed.sql'), 'utf8'));
-
+const datos = require('../src/repositories/datos');
+const seed = require('../db/seed.json');
+const reglas = require('../src/config/reglas');
+const mensajes = require('../src/config/mensajes');
+const credenciales = require('../src/services/credenciales.service');
 const academusoftService = require('../src/services/academusoft.service');
-
-db.prepare(`
-  INSERT INTO usuarios (
-    usuario,
-    password_hash,
-    rol,
-    numero_documento,
-    estado,
-    debe_cambiar_password
-  ) VALUES (?, ?, ?, ?, ?, ?)
-`).run(
-  'cmejia',
-  bcrypt.hashSync('Cmejia#2026', 10),
-  'estudiante',
-  '1.130.987.654',
-  'Activo',
-  0
-);
-
 const solicitudService = require('../src/services/solicitud.service');
-const programaSistemasId = db
-  .prepare('SELECT id FROM programas WHERE nombre = ?')
-  .get('Ingeniería de Sistemas').id;
-const programaNegociosId = db
-  .prepare('SELECT id FROM programas WHERE nombre = ?')
-  .get('Administración de Negocios Internacionales').id;
+const authService = require('../src/services/auth.service');
+const solicitudController = require('../src/controllers/solicitud.controller');
+const hashCarlos = credenciales.hashear('Cmejia#2026');
+const programaSistemasId = seed.programas
+  .find((programa) => programa.nombre === 'Ingeniería de Sistemas').id;
+const programaNegociosId = seed.programas
+  .find(
+    (programa) =>
+      programa.nombre === 'Administración de Negocios Internacionales'
+  ).id;
+
+// RF5.3: prepara el archivo temporal de ejemplo para cada caso.
+function prepararDatosPrueba() {
+  datos.inicializarDatos(seed);
+  datos.guardarUsuario({
+    usuario: 'cmejia',
+    password_hash: hashCarlos,
+    rol: 'estudiante',
+    numero_documento: '1.130.987.654',
+    estado: 'Activo',
+    debe_cambiar_password: 0,
+    password_temporal_vence: null,
+    intentos_fallidos: 0,
+    bloqueado_hasta: null,
+    bloqueos_hoy: 0,
+    fecha_bloqueos: null,
+    bloqueo_manual: 0,
+  });
+}
 
 // RF1.1: construye datos de formulario para cada caso de prueba.
 function datosPara(numeroDocumento, nombres, correo, cambios = {}) {
@@ -56,15 +66,26 @@ function datosPara(numeroDocumento, nombres, correo, cambios = {}) {
   };
 }
 
-// RF5.3: cierra y elimina solamente la base temporal creada para estas pruebas.
+test.beforeEach(prepararDatosPrueba);
+
+// RF5.3: elimina solamente el directorio temporal creado para estas pruebas.
 test.after(() => {
-  db.close();
   fs.rmSync(directorioTemporal, { recursive: true, force: true });
 
   if (rutaAnterior === undefined) {
-    delete process.env.DB_PATH;
+    delete process.env.DATA_PATH;
   } else {
-    process.env.DB_PATH = rutaAnterior;
+    process.env.DATA_PATH = rutaAnterior;
+  }
+  if (entornoAnterior === undefined) {
+    delete process.env.NODE_ENV;
+  } else {
+    process.env.NODE_ENV = entornoAnterior;
+  }
+  if (demoPasswordAnterior === undefined) {
+    delete process.env.DEMO_MOSTRAR_PASSWORD;
+  } else {
+    process.env.DEMO_MOSTRAR_PASSWORD = demoPasswordAnterior;
   }
 });
 
@@ -83,7 +104,8 @@ test('lista el catálogo de programas del seed', () => {
   );
 });
 
-test('Juan Pérez y el nombre completo normalizado registran la solicitud', () => {
+test('Juan Pérez muestra la clave demo y permite iniciar sesión con cambio obligatorio', async () => {
+  assert.equal(reglas.MOSTRAR_PASSWORD_DEMO, true);
   const resultado = solicitudService.solicitarCuenta(
     datosPara(
       '1.113.456.789',
@@ -97,24 +119,81 @@ test('Juan Pérez y el nombre completo normalizado registran la solicitud', () =
   assert.equal(resultado.usuario, 'jperez');
   assert.equal(resultado.correo, 'jperez@unpa.edu.co');
   assert.equal(resultado.correoEnviado, true);
+  assert.equal(typeof resultado.passwordTemporal, 'string');
 
-  const usuario = db
-    .prepare(`
-      SELECT password_hash, debe_cambiar_password, password_temporal_vence
-      FROM usuarios
-      WHERE usuario = ?
-    `)
-    .get('jperez');
+  const usuario = datos.buscarUsuario('jperez');
   assert.equal(bcrypt.getRounds(usuario.password_hash), 10);
+  assert.equal(
+    credenciales.verificar(resultado.passwordTemporal, usuario.password_hash),
+    true
+  );
   assert.equal(usuario.debe_cambiar_password, 1);
   assert.equal(usuario.password_temporal_vence, resultado.venceEn);
-
-  db.prepare('DELETE FROM solicitudes WHERE radicado = ?').run(resultado.radicado);
-  db.prepare('DELETE FROM usuarios WHERE usuario = ?').run('jperez');
-  db.prepare('DELETE FROM correos_simulados WHERE destinatario = ?').run(
-    'jperez@unpa.edu.co'
+  const estadoInicial = datos.obtenerDatos();
+  assert.equal(
+    estadoInicial.correos[0].cuerpo.includes(resultado.passwordTemporal),
+    true
+  );
+  assert.equal(
+    JSON.stringify(estadoInicial.solicitudes).includes(resultado.passwordTemporal),
+    false
+  );
+  assert.equal(
+    JSON.stringify(estadoInicial.bitacora).includes(resultado.passwordTemporal),
+    false
+  );
+  assert.deepEqual(
+    estadoInicial.bitacora.map((fila) => fila.evento),
+    ['SOLICITUD_REGISTRADA', 'CREDENCIALES_GENERADAS']
   );
 
+  const sesionPrg = {
+    resultadoSolicitud: {
+      datos: {},
+      resultado,
+    },
+  };
+  let vistaResultado;
+  solicitudController.mostrarResultado(
+    { session: sesionPrg },
+    {
+      render(vista, locales) {
+        vistaResultado = { vista, locales };
+      },
+    }
+  );
+  assert.equal(sesionPrg.resultadoSolicitud, undefined);
+  assert.equal(vistaResultado.vista, 'pages/solicitud-exitosa');
+  assert.equal(
+    vistaResultado.locales.resultado.passwordTemporal,
+    resultado.passwordTemporal
+  );
+  const htmlExitoso = await ejs.renderFile(
+    path.join(__dirname, '..', 'src', 'views', 'pages', 'solicitud-exitosa.ejs'),
+    {
+      ...vistaResultado.locales,
+      usuarioSesion: null,
+      tipoAvisoSesion: null,
+      avisoSesion: null,
+    }
+  );
+  assert.ok(htmlExitoso.includes(ejs.escapeXML(resultado.passwordTemporal)));
+  assert.ok(htmlExitoso.includes(mensajes.LABEL_PASSWORD_TEMPORAL));
+  assert.ok(htmlExitoso.includes(mensajes.NOTA_PASSWORD_TEMPORAL_DEMO));
+  assert.ok(
+    htmlExitoso.includes(
+      mensajes.vigenciaTemporal(vistaResultado.locales.fechaVencimiento)
+    )
+  );
+
+  const acceso = authService.iniciarSesion(
+    resultado.usuario,
+    resultado.passwordTemporal
+  );
+  assert.equal(acceso.ok, true);
+  assert.equal(acceso.debeCambiarPassword, true);
+
+  prepararDatosPrueba();
   const resultadoNombreCompleto = solicitudService.solicitarCuenta(
     datosPara(
       '1.113.456.789',
@@ -122,23 +201,74 @@ test('Juan Pérez y el nombre completo normalizado registran la solicitud', () =
       'jperez@unpa.edu.co'
     )
   );
+
   assert.equal(resultadoNombreCompleto.ok, true);
   assert.equal(resultadoNombreCompleto.usuario, 'jperez');
+  const estado = datos.obtenerDatos();
+  assert.equal(estado.correos[0].destinatario, 'jperez@unpa.edu.co');
+  assert.equal(estado.correos[0].estado, 'Enviada');
+  assert.equal(estado.solicitudes.length, 1);
+});
 
-  const correo = db
-    .prepare('SELECT destinatario, estado FROM correos_simulados')
-    .get();
-  assert.equal(correo.destinatario, 'jperez@unpa.edu.co');
-  assert.equal(correo.estado, 'Enviada');
-  assert.deepEqual(
-    db.prepare('SELECT evento FROM bitacora ORDER BY id DESC LIMIT 2').all()
-      .reverse()
-      .map((fila) => fila.evento),
-    ['SOLICITUD_REGISTRADA', 'CREDENCIALES_GENERADAS']
-  );
+test('con DEMO_MOSTRAR_PASSWORD=0 no devuelve ni renderiza la clave temporal', () => {
+  const rutaDatos = path.join(directorioTemporal, 'datos-demo-desactivado.json');
+  const script = `
+    const assert = require('node:assert/strict');
+    const datos = require(${JSON.stringify(path.join(__dirname, '..', 'src', 'repositories', 'datos'))});
+    const seed = require(${JSON.stringify(path.join(__dirname, '..', 'db', 'seed.json'))});
+    const servicio = require(${JSON.stringify(path.join(__dirname, '..', 'src', 'services', 'solicitud.service'))});
+    const ejs = require('ejs');
+    const mensajes = require(${JSON.stringify(path.join(__dirname, '..', 'src', 'config', 'mensajes'))});
+    (async () => {
+      datos.inicializarDatos(seed);
+      const resultado = servicio.solicitarCuenta({
+        tipoDocumento: 'CC',
+        numeroDocumento: '1.113.456.789',
+        nombres: 'Juan Pérez',
+        programa: String(seed.programas.find((programa) => programa.nombre === 'Ingeniería de Sistemas').id),
+        correo: 'jperez@unpa.edu.co',
+      });
+      assert.equal(resultado.ok, true);
+      assert.equal(resultado.passwordTemporal, undefined);
+      assert.equal(
+        Object.prototype.hasOwnProperty.call(resultado, 'passwordTemporal'),
+        false
+      );
+      const correo = datos.obtenerDatos().correos[0].cuerpo;
+      const password = correo.match(/Contraseña temporal: ([^\\\\r\\\\n]+)/)[1];
+      assert.ok(password);
+      const html = await ejs.renderFile(
+        ${JSON.stringify(path.join(__dirname, '..', 'src', 'views', 'pages', 'solicitud-exitosa.ejs'))},
+        {
+          mensajes,
+          resultado,
+          fechaVencimiento: '13/12/2026',
+          usuarioSesion: null,
+          tipoAvisoSesion: null,
+          avisoSesion: null,
+        }
+      );
+      assert.equal(html.includes(password), false);
+      assert.equal(html.includes('resumen__password-demo'), false);
+      assert.equal(html.includes(mensajes.NOTA_PASSWORD_TEMPORAL_DEMO), false);
+    })().catch((error) => {
+      console.error(error);
+      process.exitCode = 1;
+    });
+  `;
+  const ejecucion = spawnSync(process.execPath, ['-e', script], {
+    encoding: 'utf8',
+    env: {
+      ...process.env,
+      DATA_PATH: rutaDatos,
+      DEMO_MOSTRAR_PASSWORD: '0',
+    },
+  });
+
   assert.equal(
-    db.prepare('SELECT COUNT(*) AS cantidad FROM solicitudes').get().cantidad,
-    1
+    ejecucion.status,
+    0,
+    `La prueba aislada falló:\n${ejecucion.stdout}\n${ejecucion.stderr}`
   );
 });
 
@@ -153,24 +283,16 @@ test('Juan con un programa distinto se rechaza sin revelar qué dato no coincide
   );
 
   assert.deepEqual(resultado, { ok: false, tipo: 'no_encontrado' });
-  const registro = db
-    .prepare(`
-      SELECT actor, detalle
-      FROM bitacora
-      WHERE evento = ?
-      ORDER BY id DESC
-      LIMIT 1
-    `)
-    .get('SOLICITUD_RECHAZADA_NO_ENCONTRADO');
+  const registro = datos.obtenerDatos().bitacora[0];
   assert.equal(registro.actor, 'solicitante');
   assert.equal(registro.detalle, 'datos no coinciden');
-  assert.equal(
-    db.prepare('SELECT COUNT(*) AS cantidad FROM solicitudes').get().cantidad,
-    1
-  );
+  assert.equal(datos.obtenerDatos().solicitudes.length, 0);
 });
 
 test('la segunda solicitud de Juan se rechaza por cuenta existente', () => {
+  solicitudService.solicitarCuenta(
+    datosPara('1.113.456.789', 'Juan Pérez Gómez', 'jperez@unpa.edu.co')
+  );
   const resultado = solicitudService.solicitarCuenta(
     datosPara('1.113.456.789', 'Juan Pérez Gómez', 'jperez@unpa.edu.co')
   );
@@ -188,13 +310,9 @@ test('la segunda solicitud de Juan se rechaza por cuenta existente', () => {
     }
   );
   assert.equal(
-    db
-      .prepare(`
-        SELECT COUNT(*) AS cantidad
-        FROM bitacora
-        WHERE evento = ?
-      `)
-      .get('SOLICITUD_RECHAZADA_CUENTA_EXISTENTE').cantidad,
+    datos.obtenerDatos().bitacora.filter(
+      (fila) => fila.evento === 'SOLICITUD_RECHAZADA_CUENTA_EXISTENTE'
+    ).length,
     1
   );
 });
@@ -213,14 +331,8 @@ test('María se rechaza por matrícula pendiente', () => {
   assert.equal(resultado.tipo, 'matricula');
   assert.equal(resultado.estudiante.numero_documento, '1.107.222.333');
   assert.equal(
-    db
-      .prepare(`
-        SELECT COUNT(*) AS cantidad
-        FROM bitacora
-        WHERE evento = ?
-      `)
-      .get('SOLICITUD_RECHAZADA_MATRICULA').cantidad,
-    1
+    datos.obtenerDatos().bitacora[0].evento,
+    'SOLICITUD_RECHAZADA_MATRICULA'
   );
 });
 
@@ -241,14 +353,8 @@ test('un documento inexistente se rechaza y registra el evento correspondiente',
 
   assert.deepEqual(resultado, { ok: false, tipo: 'no_encontrado' });
   assert.equal(
-    db
-      .prepare(`
-        SELECT COUNT(*) AS cantidad
-        FROM bitacora
-        WHERE evento = ?
-      `)
-      .get('SOLICITUD_RECHAZADA_NO_ENCONTRADO').cantidad,
-    2
+    datos.obtenerDatos().bitacora[0].evento,
+    'SOLICITUD_RECHAZADA_NO_ENCONTRADO'
   );
 });
 
@@ -258,15 +364,7 @@ test('un nombre que no coincide se rechaza sin revelar los datos personales', ()
   );
 
   assert.deepEqual(resultado, { ok: false, tipo: 'no_encontrado' });
-  const registro = db
-    .prepare(`
-      SELECT detalle
-      FROM bitacora
-      WHERE evento = ?
-      ORDER BY id DESC
-      LIMIT 1
-    `)
-    .get('SOLICITUD_RECHAZADA_NO_ENCONTRADO');
+  const registro = datos.obtenerDatos().bitacora[0];
   assert.equal(registro.detalle, 'datos no coinciden');
 });
 
@@ -277,14 +375,8 @@ test('un correo que no coincide se rechaza aunque exista el documento', () => {
 
   assert.deepEqual(resultado, { ok: false, tipo: 'no_encontrado' });
   assert.equal(
-    db
-      .prepare(`
-        SELECT COUNT(*) AS cantidad
-        FROM bitacora
-        WHERE evento = ?
-      `)
-      .get('SOLICITUD_RECHAZADA_NO_ENCONTRADO').cantidad,
-    4
+    datos.obtenerDatos().bitacora[0].evento,
+    'SOLICITUD_RECHAZADA_NO_ENCONTRADO'
   );
 });
 
@@ -332,52 +424,50 @@ test('un correo con formato inválido se rechaza antes de registrar una solicitu
     tipo: 'correo_invalido',
     camposInvalidos: ['correo'],
   });
-  assert.equal(
-    db.prepare('SELECT COUNT(*) AS cantidad FROM solicitudes').get().cantidad,
-    1
-  );
+  assert.equal(datos.obtenerDatos().solicitudes.length, 0);
 });
 
 test('los rechazos no crean registros de solicitud', () => {
-  assert.equal(
-    db.prepare('SELECT COUNT(*) AS cantidad FROM solicitudes').get().cantidad,
-    1
+  solicitudService.solicitarCuenta(
+    datosPara('1.107.222.333', 'María Fernanda Ruiz Cárdenas', 'mruiz@unpa.edu.co', {
+      programa: String(programaNegociosId),
+    })
   );
+
+  assert.equal(datos.obtenerDatos().solicitudes.length, 0);
 });
 
 test('dos solicitudes distintas reciben radicados consecutivos', () => {
-  const insertarEstudiante = db.prepare(`
-    INSERT INTO estudiantes_academusoft (
-      tipo_documento,
-      numero_documento,
-      primer_nombre,
-      primer_apellido,
-      programa_id,
-      correo,
-      matricula_pagada,
-      estado_academico
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-  `);
-  insertarEstudiante.run(
-    'CC',
-    '9.000.000.001',
-    'Ana',
-    'Gómez',
-    programaSistemasId,
-    'ana@example.com',
-    1,
-    'Activo'
+  const estado = datos.obtenerDatos();
+  estado.estudiantes.push(
+    {
+      id: 4,
+      tipo_documento: 'CC',
+      numero_documento: '9.000.000.001',
+      primer_nombre: 'Ana',
+      segundo_nombre: null,
+      primer_apellido: 'Gómez',
+      segundo_apellido: null,
+      programa_id: programaSistemasId,
+      correo: 'ana@example.com',
+      matricula_pagada: 1,
+      estado_academico: 'Activo',
+    },
+    {
+      id: 5,
+      tipo_documento: 'CC',
+      numero_documento: '9.000.000.002',
+      primer_nombre: 'Luis',
+      segundo_nombre: null,
+      primer_apellido: 'Vega',
+      segundo_apellido: null,
+      programa_id: programaSistemasId,
+      correo: 'luis@example.com',
+      matricula_pagada: 1,
+      estado_academico: 'Activo',
+    }
   );
-  insertarEstudiante.run(
-    'CC',
-    '9.000.000.002',
-    'Luis',
-    'Vega',
-    programaSistemasId,
-    'luis@example.com',
-    1,
-    'Activo'
-  );
+  datos.inicializarDatos(estado);
 
   const primera = solicitudService.solicitarCuenta(
     datosPara('9.000.000.001', 'Ana Gómez', 'ana@example.com')
@@ -389,5 +479,8 @@ test('dos solicitudes distintas reciben radicados consecutivos', () => {
   assert.equal(primera.ok, true);
   assert.equal(segunda.ok, true);
   assert.equal(segunda.radicado.slice(0, 9), primera.radicado.slice(0, 9));
-  assert.equal(Number(segunda.radicado.slice(-4)), Number(primera.radicado.slice(-4)) + 1);
+  assert.equal(
+    Number(segunda.radicado.slice(-4)),
+    Number(primera.radicado.slice(-4)) + 1
+  );
 });

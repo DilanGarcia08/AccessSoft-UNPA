@@ -52,45 +52,26 @@ function cambiarPasswordObligatorio(usuarioId, nueva, confirmacion) {
     return { ok: false, errores };
   }
 
-  const db = require('../config/db');
+  const datos = require('../repositories/datos');
   const bitacora = require('./bitacora.service');
   const passwordHash = credenciales.hashear(nuevaTexto);
-  db.exec('BEGIN');
-  try {
-    const usuario = db
-      .prepare(`
-        SELECT usuario
-        FROM usuarios
-        WHERE id = ? AND debe_cambiar_password = ?
-      `)
-      .get(usuarioId, 1);
+  const usuario = datos.usuarioPorId(usuarioId);
 
-    if (!usuario) {
-      throw new Error('No existe una cuenta que requiera cambio obligatorio.');
-    }
-
-    const actualizacion = db.prepare(`
-      UPDATE usuarios
-      SET password_hash = ?,
-          debe_cambiar_password = 0,
-          password_temporal_vence = NULL
-      WHERE id = ? AND debe_cambiar_password = ?
-    `).run(passwordHash, usuarioId, 1);
-
-    if (actualizacion.changes !== 1) {
-      throw new Error('No se pudo actualizar la contraseña obligatoria.');
-    }
-
-    bitacora.registrar(
-      'PASSWORD_CAMBIADA',
-      usuario.usuario,
-      'Cambio obligatorio de contraseña completado.'
-    );
-    db.exec('COMMIT');
-  } catch (error) {
-    db.exec('ROLLBACK');
-    throw error;
+  if (!usuario || usuario.debe_cambiar_password !== 1) {
+    throw new Error('No existe una cuenta que requiera cambio obligatorio.');
   }
+
+  datos.guardarUsuario({
+    ...usuario,
+    password_hash: passwordHash,
+    debe_cambiar_password: 0,
+    password_temporal_vence: null,
+  });
+  bitacora.registrar(
+    'PASSWORD_CAMBIADA',
+    usuario.usuario,
+    'Cambio obligatorio de contraseña completado.'
+  );
 
   return { ok: true };
 }

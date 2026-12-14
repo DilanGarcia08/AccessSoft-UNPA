@@ -1,12 +1,8 @@
-const db = require('../config/db');
+const datos = require('../repositories/datos');
 
-// RF5.3: registra acciones en la bitácora usando únicamente INSERT.
+// RF5.3: agrega acciones a la bitácora sin permitir su edición o eliminación.
 function registrar(evento, actor, detalle) {
-  return db
-    .prepare(
-      'INSERT INTO bitacora (evento, actor, detalle) VALUES (?, ?, ?)'
-    )
-    .run(evento, actor, detalle);
+  return datos.agregarBitacora(evento, actor, detalle);
 }
 
 module.exports = {

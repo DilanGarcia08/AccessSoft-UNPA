@@ -407,6 +407,45 @@ h1 {
   color: var(--color-texto);
 }
 
+.resumen__password-demo {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: #FFF4D6;
+  border: 2px solid #654000;
+  border-radius: 0.5rem;
+  color: var(--color-texto);
+}
+
+.resumen__password-demo dt {
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+}
+
+.resumen__password-demo dd {
+  margin: 0;
+}
+
+.resumen__password-valor {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.65rem 0.85rem;
+  overflow-wrap: anywhere;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-bordes);
+  border-radius: 0.3rem;
+  color: var(--color-texto);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 1.1rem;
+  font-weight: 700;
+  user-select: text;
+}
+
+.resumen__password-nota {
+  margin: 0.75rem 0 0;
+  color: var(--color-texto-secundario);
+}
+
 .aviso-vigencia {
   margin-bottom: 1.5rem;
   padding: 0.85rem 1rem;

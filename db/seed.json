@@ -1,0 +1,55 @@
+{
+  "programas": [
+    { "id": 1, "nombre": "Ingeniería de Sistemas" },
+    { "id": 2, "nombre": "Arquitectura" },
+    { "id": 3, "nombre": "Administración de Negocios Internacionales" },
+    { "id": 4, "nombre": "Sociología" },
+    { "id": 5, "nombre": "Agronomía" },
+    { "id": 6, "nombre": "Agronomía del Trópico Húmedo" }
+  ],
+  "estudiantes": [
+    {
+      "id": 1,
+      "tipo_documento": "CC",
+      "numero_documento": "1.113.456.789",
+      "primer_nombre": "Juan",
+      "segundo_nombre": null,
+      "primer_apellido": "Pérez",
+      "segundo_apellido": "Gómez",
+      "programa_id": 1,
+      "correo": "jperez@unpa.edu.co",
+      "matricula_pagada": 1,
+      "estado_academico": "Activo"
+    },
+    {
+      "id": 2,
+      "tipo_documento": "CC",
+      "numero_documento": "1.107.222.333",
+      "primer_nombre": "María",
+      "segundo_nombre": "Fernanda",
+      "primer_apellido": "Ruiz",
+      "segundo_apellido": "Cárdenas",
+      "programa_id": 3,
+      "correo": "mruiz@unpa.edu.co",
+      "matricula_pagada": 0,
+      "estado_academico": "Pendiente"
+    },
+    {
+      "id": 3,
+      "tipo_documento": "CC",
+      "numero_documento": "1.130.987.654",
+      "primer_nombre": "Carlos",
+      "segundo_nombre": "Andrés",
+      "primer_apellido": "Mejía",
+      "segundo_apellido": null,
+      "programa_id": 1,
+      "correo": "cmejia@unpa.edu.co",
+      "matricula_pagada": 1,
+      "estado_academico": "Activo"
+    }
+  ],
+  "usuarios": [],
+  "solicitudes": [],
+  "correos": [],
+  "bitacora": []
+}

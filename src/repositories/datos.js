@@ -1,0 +1,295 @@
+const fs = require('node:fs');
+const path = require('node:path');
+
+const raizProyecto = path.resolve(__dirname, '..', '..');
+require('dotenv').config({ path: path.join(raizProyecto, '.env') });
+
+const rutaDatos = path.resolve(
+  raizProyecto,
+  process.env.DATA_PATH || path.join('db', 'datos.json')
+);
+const SECCIONES = [
+  'programas',
+  'estudiantes',
+  'usuarios',
+  'solicitudes',
+  'correos',
+  'bitacora',
+];
+
+// RF5.3: valida que el archivo contenga las seis colecciones requeridas.
+function validarDatos(datos) {
+  if (
+    !datos ||
+    typeof datos !== 'object' ||
+    SECCIONES.some((seccion) => !Array.isArray(datos[seccion]))
+  ) {
+    throw new TypeError('El archivo de datos debe contener las seis colecciones JSON.');
+  }
+}
+
+// RF5.3: lee el archivo JSON local y propaga explícitamente errores de lectura o formato.
+function leerDatos() {
+  let contenido;
+  try {
+    contenido = fs.readFileSync(rutaDatos, 'utf8');
+  } catch (error) {
+    throw new Error(`No se pudo leer el archivo de datos ${rutaDatos}.`, {
+      cause: error,
+    });
+  }
+
+  let datos;
+  try {
+    datos = JSON.parse(contenido);
+  } catch (error) {
+    throw new Error(`El archivo de datos ${rutaDatos} no contiene JSON válido.`, {
+      cause: error,
+    });
+  }
+
+  validarDatos(datos);
+  return datos;
+}
+
+// RF5.3: cada cambio persiste el archivo JSON completo.
+function guardarDatos(datos) {
+  validarDatos(datos);
+  fs.mkdirSync(path.dirname(rutaDatos), { recursive: true });
+  fs.writeFileSync(rutaDatos, `${JSON.stringify(datos, null, 2)}\n`, 'utf8');
+}
+
+// RF5.3: inicializa las colecciones desde los datos suministrados por db/init.js.
+function inicializarDatos(datos) {
+  guardarDatos(
+    Object.fromEntries(
+      SECCIONES.map((seccion) => [
+        seccion,
+        Array.isArray(datos?.[seccion]) ? datos[seccion] : [],
+      ])
+    )
+  );
+}
+
+// RF5.3: entrega una copia del estado para inspecciones de lectura sin exponer mutaciones.
+function obtenerDatos() {
+  return structuredClone(leerDatos());
+}
+
+// RF1.1 y D9: lista los programas en su orden institucional.
+function listarProgramas() {
+  return leerDatos().programas
+    .slice()
+    .sort((a, b) => a.id - b.id)
+    .map((programa) => ({ ...programa }));
+}
+
+// RF1.2 y RF2.2: busca un estudiante por tipo y número de documento.
+function buscarEstudiante(tipo, numero) {
+  const datos = leerDatos();
+  const estudiante = datos.estudiantes.find(
+    (registro) =>
+      registro.tipo_documento === tipo && registro.numero_documento === numero
+  );
+
+  if (!estudiante) {
+    return null;
+  }
+
+  const programa = datos.programas.find(
+    (registro) => registro.id === estudiante.programa_id
+  );
+
+  return {
+    ...estudiante,
+    programa: programa?.nombre || null,
+  };
+}
+
+// RF2.3: busca una cuenta por su nombre de usuario.
+function buscarUsuario(usuario) {
+  const cuenta = leerDatos().usuarios.find(
+    (registro) => registro.usuario === usuario
+  );
+  return cuenta ? { ...cuenta } : null;
+}
+
+// RF1.3: busca la cuenta asociada al número de documento.
+function usuarioPorDocumento(numero) {
+  const cuenta = leerDatos().usuarios.find(
+    (registro) => registro.numero_documento === numero
+  );
+  return cuenta ? { ...cuenta } : null;
+}
+
+// RF1.5 y RF2.3: obtiene una cuenta por su identificador interno.
+function usuarioPorId(id) {
+  const cuenta = leerDatos().usuarios.find((registro) => registro.id === id);
+  return cuenta ? { ...cuenta } : null;
+}
+
+// RF1.4 y RF2.5: crea una cuenta nueva o reemplaza la existente por id.
+function guardarUsuario(usuario) {
+  if (!usuario || typeof usuario.usuario !== 'string' || !usuario.usuario) {
+    throw new TypeError('La cuenta debe tener un nombre de usuario.');
+  }
+
+  const datos = leerDatos();
+  const indice = Number.isSafeInteger(usuario.id)
+    ? datos.usuarios.findIndex((registro) => registro.id === usuario.id)
+    : -1;
+
+  if (Number.isSafeInteger(usuario.id) && indice === -1) {
+    throw new Error('No se encontró la cuenta que se iba a actualizar.');
+  }
+
+  const colisionUsuario = datos.usuarios.some(
+    (registro, posicion) =>
+      posicion !== indice && registro.usuario === usuario.usuario
+  );
+  const colisionDocumento =
+    usuario.numero_documento != null &&
+    datos.usuarios.some(
+      (registro, posicion) =>
+        posicion !== indice &&
+        registro.numero_documento === usuario.numero_documento
+    );
+
+  if (colisionUsuario || colisionDocumento) {
+    throw new Error('La cuenta ya existe o el documento está asociado a otra cuenta.');
+  }
+
+  const guardado = {
+    ...usuario,
+    id:
+      indice === -1
+        ? Math.max(0, ...datos.usuarios.map((registro) => registro.id || 0)) + 1
+        : usuario.id,
+  };
+
+  if (indice === -1) {
+    datos.usuarios.push(guardado);
+  } else {
+    datos.usuarios[indice] = guardado;
+  }
+
+  guardarDatos(datos);
+  return { ...guardado };
+}
+
+// RF1.1 y D8: calcula el siguiente radicado sin modificar las colecciones.
+function siguienteRadicado(anio) {
+  const anioTexto = String(anio);
+  if (!/^\d{4}$/.test(anioTexto)) {
+    throw new TypeError('El año del radicado debe tener cuatro dígitos.');
+  }
+
+  const prefijo = `SOL-${anioTexto}-`;
+  const mayorConsecutivo = leerDatos().solicitudes.reduce(
+    (mayor, solicitud) => {
+      if (!solicitud.radicado?.startsWith(prefijo)) {
+        return mayor;
+      }
+
+      const consecutivo = Number(solicitud.radicado.slice(prefijo.length));
+      return Number.isInteger(consecutivo) ? Math.max(mayor, consecutivo) : mayor;
+    },
+    0
+  );
+  const consecutivo = mayorConsecutivo + 1;
+
+  if (consecutivo > 9999) {
+    throw new RangeError('Se alcanzó el máximo de radicados disponibles para este año.');
+  }
+
+  return `${prefijo}${String(consecutivo).padStart(4, '0')}`;
+}
+
+// D8: registra una solicitud exitosa y asigna su identificador.
+function guardarSolicitud(solicitud) {
+  if (!solicitud || typeof solicitud.radicado !== 'string') {
+    throw new TypeError('La solicitud debe tener un radicado.');
+  }
+
+  const datos = leerDatos();
+  if (
+    datos.solicitudes.some(
+      (registro) => registro.radicado === solicitud.radicado
+    )
+  ) {
+    throw new Error('El radicado de la solicitud ya existe.');
+  }
+
+  if (
+    !datos.estudiantes.some(
+      (estudiante) =>
+        estudiante.numero_documento === solicitud.numero_documento
+    )
+  ) {
+    throw new Error('No existe el estudiante asociado a la solicitud.');
+  }
+
+  const guardada = {
+    ...solicitud,
+    id:
+      Math.max(0, ...datos.solicitudes.map((registro) => registro.id || 0)) + 1,
+  };
+  datos.solicitudes.push(guardada);
+  guardarDatos(datos);
+  return { ...guardada };
+}
+
+// RF4.2 y RF4.3: guarda un correo simulado completo.
+function guardarCorreo(correo) {
+  if (
+    !correo ||
+    typeof correo.destinatario !== 'string' ||
+    !['Enviada', 'Fallida'].includes(correo.estado)
+  ) {
+    throw new TypeError('El correo requiere destinatario y un estado permitido.');
+  }
+
+  const datos = leerDatos();
+  const guardado = {
+    ...correo,
+    id: Math.max(0, ...datos.correos.map((registro) => registro.id || 0)) + 1,
+    fecha: correo.fecha || new Date().toISOString(),
+  };
+  datos.correos.push(guardado);
+  guardarDatos(datos);
+  return { ...guardado };
+}
+
+// RF5.3: agrega una entrada a la bitácora; no existe operación de edición o borrado.
+function agregarBitacora(evento, actor, detalle) {
+  if (typeof evento !== 'string' || typeof actor !== 'string') {
+    throw new TypeError('El evento y el actor de la bitácora deben ser texto.');
+  }
+
+  const datos = leerDatos();
+  const registro = {
+    id: Math.max(0, ...datos.bitacora.map((fila) => fila.id || 0)) + 1,
+    fecha: new Date().toISOString(),
+    evento,
+    actor,
+    detalle: detalle == null ? '' : String(detalle),
+  };
+  datos.bitacora.push(registro);
+  guardarDatos(datos);
+  return { ...registro };
+}
+
+module.exports = {
+  inicializarDatos,
+  obtenerDatos,
+  listarProgramas,
+  buscarEstudiante,
+  buscarUsuario,
+  usuarioPorDocumento,
+  usuarioPorId,
+  guardarUsuario,
+  siguienteRadicado,
+  guardarSolicitud,
+  guardarCorreo,
+  agregarBitacora,
+};

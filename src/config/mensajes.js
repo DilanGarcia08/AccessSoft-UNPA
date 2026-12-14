@@ -29,6 +29,9 @@ const mensajes = {
   TITULO_SOLICITUD_EXITOSA: 'Solicitud registrada',
   LABEL_RADICADO: 'Radicado',
   LABEL_USUARIO: 'Usuario',
+  LABEL_PASSWORD_TEMPORAL: 'Contraseña temporal',
+  // PROPUESTO: advertencia visible al mostrar credenciales en el prototipo.
+  NOTA_PASSWORD_TEMPORAL_DEMO: 'Solo para el prototipo: en el sistema real esta contraseña llega únicamente a tu correo. Cámbiala en tu primer inicio de sesión.',
   BOTON_INICIAR_SESION: 'Iniciar sesión',
   BOTON_VOLVER_INICIO: 'Volver al inicio',
   BOTON_VOLVER_FORMULARIO: 'Volver al formulario',

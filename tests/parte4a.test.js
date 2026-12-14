@@ -7,14 +7,14 @@ const test = require('node:test');
 const directorioTemporal = fs.mkdtempSync(
   path.join(os.tmpdir(), 'accesssoft-parte4a-')
 );
-const rutaAnterior = process.env.DB_PATH;
+const rutaAnterior = process.env.DATA_PATH;
 const entornoAnterior = process.env.NODE_ENV;
-process.env.DB_PATH = path.join(directorioTemporal, 'pruebas.db');
+process.env.DATA_PATH = path.join(directorioTemporal, 'datos.json');
 process.env.NODE_ENV = 'test';
 
-const db = require('../src/config/db');
-db.exec(fs.readFileSync(path.join(__dirname, '..', 'db', 'schema.sql'), 'utf8'));
-db.exec(fs.readFileSync(path.join(__dirname, '..', 'db', 'seed.sql'), 'utf8'));
+const datos = require('../src/repositories/datos');
+const seed = require('../db/seed.json');
+datos.inicializarDatos(seed);
 
 const reglas = require('../src/config/reglas');
 const credenciales = require('../src/services/credenciales.service');
@@ -23,48 +23,33 @@ const passwordService = require('../src/services/password.service');
 
 // RF2.3: crea usuarios de prueba con contraseñas almacenadas como hash bcrypt.
 function crearUsuario(usuario, password, opciones = {}) {
-  const resultado = db.prepare(`
-    INSERT INTO usuarios (
-      usuario,
-      password_hash,
-      rol,
-      estado,
-      debe_cambiar_password,
-      password_temporal_vence,
-      intentos_fallidos,
-      bloqueado_hasta,
-      bloqueos_hoy,
-      fecha_bloqueos,
-      bloqueo_manual
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `).run(
+  const cuenta = datos.guardarUsuario({
     usuario,
-    credenciales.hashear(password),
-    'estudiante',
-    'Activo',
-    opciones.debeCambiarPassword || 0,
-    opciones.venceEn || null,
-    opciones.intentosFallidos || 0,
-    opciones.bloqueadoHasta || null,
-    opciones.bloqueosHoy || 0,
-    opciones.fechaBloqueos || null,
-    opciones.bloqueoManual || 0
-  );
+    password_hash: credenciales.hashear(password),
+    rol: 'estudiante',
+    numero_documento: null,
+    estado: 'Activo',
+    debe_cambiar_password: opciones.debeCambiarPassword ? 1 : 0,
+    password_temporal_vence: opciones.venceEn || null,
+    intentos_fallidos: opciones.intentosFallidos || 0,
+    bloqueado_hasta: opciones.bloqueadoHasta || null,
+    bloqueos_hoy: opciones.bloqueosHoy || 0,
+    fecha_bloqueos: opciones.fechaBloqueos || null,
+    bloqueo_manual: opciones.bloqueoManual || 0,
+  });
 
-  return Number(resultado.lastInsertRowid);
+  return cuenta.id;
 }
 
-// RF5.3: elimina solamente la base temporal que creó esta suite.
+// RF5.3: elimina solamente el archivo temporal creado para estas pruebas.
 test.after(() => {
-  db.close();
   fs.rmSync(directorioTemporal, { recursive: true, force: true });
 
   if (rutaAnterior === undefined) {
-    delete process.env.DB_PATH;
+    delete process.env.DATA_PATH;
   } else {
-    process.env.DB_PATH = rutaAnterior;
+    process.env.DATA_PATH = rutaAnterior;
   }
-
   if (entornoAnterior === undefined) {
     delete process.env.NODE_ENV;
   } else {
@@ -83,11 +68,7 @@ test('campos vacíos no incrementan intentos', () => {
     ok: false,
     tipo: 'vacio',
   });
-  assert.equal(
-    db.prepare('SELECT intentos_fallidos FROM usuarios WHERE id = ?').get(id)
-      .intentos_fallidos,
-    0
-  );
+  assert.equal(datos.usuarioPorId(id).intentos_fallidos, 0);
 });
 
 test('tres fallos bloquean, la clave correcta sigue bloqueada y vence a los 15 minutos', () => {
@@ -109,13 +90,7 @@ test('tres fallos bloquean, la clave correcta sigue bloqueada y vence a los 15 m
     hasta: hastaEsperado,
   });
 
-  const cuenta = db
-    .prepare(`
-      SELECT id, intentos_fallidos, bloqueado_hasta
-      FROM usuarios
-      WHERE usuario = ?
-    `)
-    .get('bloqueado');
+  const cuenta = datos.buscarUsuario('bloqueado');
   assert.equal(cuenta.intentos_fallidos, 0);
   assert.equal(cuenta.bloqueado_hasta, hastaEsperado);
 
@@ -142,7 +117,7 @@ test('tres fallos bloquean, la clave correcta sigue bloqueada y vence a los 15 m
 });
 
 test('un ingreso correcto reinicia los intentos fallidos', () => {
-  const id = crearUsuario('reinicio', 'Correcta#2026');
+  crearUsuario('reinicio', 'Correcta#2026');
   const ahora = new Date('2026-05-02T10:00:00.000Z');
 
   authService.iniciarSesion('reinicio', 'incorrecta', ahora);
@@ -159,11 +134,7 @@ test('un ingreso correcto reinicia los intentos fallidos', () => {
     tipo: 'credenciales',
     intento: 1,
   });
-  assert.equal(
-    db.prepare('SELECT intentos_fallidos FROM usuarios WHERE id = ?').get(id)
-      .intentos_fallidos,
-    1
-  );
+  assert.equal(datos.buscarUsuario('reinicio').intentos_fallidos, 1);
 });
 
 test('el cuarto bloqueo del día requiere desbloqueo manual y no vence por tiempo', () => {
@@ -188,13 +159,7 @@ test('el cuarto bloqueo del día requiere desbloqueo manual y no vence por tiemp
     }
   }
 
-  const cuenta = db
-    .prepare(`
-      SELECT bloqueo_manual, bloqueos_hoy
-      FROM usuarios
-      WHERE usuario = ?
-    `)
-    .get('manual');
+  const cuenta = datos.buscarUsuario('manual');
   assert.equal(cuenta.bloqueo_manual, 1);
   assert.equal(cuenta.bloqueos_hoy, reglas.MAX_BLOQUEOS_POR_DIA + 1);
   assert.deepEqual(
@@ -208,7 +173,7 @@ test('el cuarto bloqueo del día requiere desbloqueo manual y no vence por tiemp
 });
 
 test('al cambiar la fecha los bloqueos diarios vuelven a uno', () => {
-  const id = crearUsuario('fecha', 'Correcta#2026', {
+  crearUsuario('fecha', 'Correcta#2026', {
     bloqueosHoy: reglas.MAX_BLOQUEOS_POR_DIA,
     fechaBloqueos: '2026-05-03',
   });
@@ -219,13 +184,7 @@ test('al cambiar la fecha los bloqueos diarios vuelven a uno', () => {
   const resultado = authService.iniciarSesion('fecha', 'incorrecta', ahora);
 
   assert.equal(resultado.tipo, 'bloqueado');
-  const cuenta = db
-    .prepare(`
-      SELECT bloqueo_manual, bloqueos_hoy, fecha_bloqueos
-      FROM usuarios
-      WHERE id = ?
-    `)
-    .get(id);
+  const cuenta = datos.buscarUsuario('fecha');
   assert.equal(cuenta.bloqueo_manual, 0);
   assert.equal(cuenta.bloqueos_hoy, 1);
   assert.equal(cuenta.fecha_bloqueos, '2026-05-04');
@@ -233,8 +192,8 @@ test('al cambiar la fecha los bloqueos diarios vuelven a uno', () => {
 
 test('la contraseña temporal vencida no inicia sesión y queda auditada', () => {
   const ahora = new Date('2026-05-05T10:00:00.000Z');
-  const id = crearUsuario('vencida', 'Temporal#2026', {
-    debeCambiarPassword: 1,
+  crearUsuario('vencida', 'Temporal#2026', {
+    debeCambiarPassword: true,
     venceEn: new Date(ahora.getTime() - 1).toISOString(),
     intentosFallidos: 2,
   });
@@ -244,26 +203,18 @@ test('la contraseña temporal vencida no inicia sesión y queda auditada', () =>
     { ok: false, tipo: 'temporal_expirada' }
   );
   assert.equal(
-    db
-      .prepare(`
-        SELECT COUNT(*) AS cantidad
-        FROM bitacora
-        WHERE evento = ?
-      `)
-      .get('LOGIN_TEMPORAL_EXPIRADA').cantidad,
+    datos.obtenerDatos().bitacora.filter(
+      (fila) => fila.evento === 'LOGIN_TEMPORAL_EXPIRADA'
+    ).length,
     1
   );
-  assert.equal(
-    db.prepare('SELECT intentos_fallidos FROM usuarios WHERE id = ?').get(id)
-      .intentos_fallidos,
-    0
-  );
+  assert.equal(datos.buscarUsuario('vencida').intentos_fallidos, 0);
 });
 
 test('una contraseña temporal vigente permite entrar y exige el cambio', () => {
   const ahora = new Date('2026-05-06T10:00:00.000Z');
   crearUsuario('vigente', 'Temporal#2026', {
-    debeCambiarPassword: 1,
+    debeCambiarPassword: true,
     venceEn: new Date(ahora.getTime() + 60 * 60 * 1000).toISOString(),
   });
 
@@ -295,7 +246,7 @@ test('un usuario inexistente devuelve credenciales con intento acotado', () => {
 
 test('cambio obligatorio acumula errores y, al ser válido, permite iniciar sesión', () => {
   const usuarioId = crearUsuario('cambio', 'Temporal#2026', {
-    debeCambiarPassword: 1,
+    debeCambiarPassword: true,
     venceEn: '2026-05-07T10:00:00.000Z',
   });
 
@@ -337,24 +288,14 @@ test('cambio obligatorio acumula errores y, al ser válido, permite iniciar sesi
     { ok: true }
   );
 
-  const cuenta = db
-    .prepare(`
-      SELECT password_hash, debe_cambiar_password, password_temporal_vence
-      FROM usuarios
-      WHERE id = ?
-    `)
-    .get(usuarioId);
+  const cuenta = datos.buscarUsuario('cambio');
   assert.equal(credenciales.verificar('Unpa#2026a', cuenta.password_hash), true);
   assert.equal(cuenta.debe_cambiar_password, 0);
   assert.equal(cuenta.password_temporal_vence, null);
   assert.equal(
-    db
-      .prepare(`
-        SELECT COUNT(*) AS cantidad
-        FROM bitacora
-        WHERE evento = ?
-      `)
-      .get('PASSWORD_CAMBIADA').cantidad,
+    datos.obtenerDatos().bitacora.filter(
+      (fila) => fila.evento === 'PASSWORD_CAMBIADA'
+    ).length,
     1
   );
 

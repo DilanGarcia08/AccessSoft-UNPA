@@ -1,8 +1,9 @@
-const db = require('../config/db');
+const datosRepositorio = require('../repositories/datos');
 const academusoft = require('./academusoft.service');
 const bitacora = require('./bitacora.service');
 const correo = require('./correo.service');
 const credenciales = require('./credenciales.service');
+const reglas = require('../config/reglas');
 
 const CAMPOS_OBLIGATORIOS = [
   'tipoDocumento',
@@ -59,29 +60,6 @@ function contieneNombreInstitucional(nombres, estudiante) {
   }
 
   return palabrasRequeridas.every((frase) => frase.length > 0);
-}
-
-// RF1.1: genera el radicado consecutivo del año dentro de la transacción.
-function generarRadicado() {
-  const anio = String(new Date().getFullYear()).padStart(4, '0');
-  const prefijo = `SOL-${anio}-`;
-  const resultado = db
-    .prepare(`
-      SELECT COALESCE(
-        MAX(CAST(SUBSTR(radicado, length(?) + 1) AS INTEGER)),
-        0
-      ) AS consecutivo
-      FROM solicitudes
-      WHERE radicado LIKE ?
-    `)
-    .get(prefijo, `${prefijo}%`);
-  const consecutivo = resultado.consecutivo + 1;
-
-  if (consecutivo > 9999) {
-    throw new RangeError('Se alcanzó el máximo de radicados disponibles para este año.');
-  }
-
-  return `${prefijo}${String(consecutivo).padStart(4, '0')}`;
 }
 
 // RF1.1, RF1.2, RF1.3, RF1.4, RF1.5 y D7-D8: procesa CU_001 en el orden de validación acordado.
@@ -149,14 +127,9 @@ function solicitarCuenta(datos) {
   }
 
   if (academusoft.tieneCuentaActiva(estudiante.numero_documento)) {
-    const usuarioExistente = db
-      .prepare(`
-        SELECT usuario
-        FROM usuarios
-        WHERE numero_documento = ? AND estado = ?
-        LIMIT 1
-      `)
-      .get(estudiante.numero_documento, 'Activo');
+    const usuarioExistente = datosRepositorio.usuarioPorDocumento(
+      estudiante.numero_documento
+    );
 
     if (!usuarioExistente) {
       throw new Error('No se encontró la cuenta activa que se iba a rechazar.');
@@ -175,54 +148,38 @@ function solicitarCuenta(datos) {
     };
   }
 
-  let usuario;
-  let passwordTemporal;
-  let venceEn;
-  let radicado;
+  const usuario = credenciales.generarUsuario(estudiante, (nombreUsuario) =>
+    Boolean(datosRepositorio.buscarUsuario(nombreUsuario))
+  );
+  const passwordTemporal = credenciales.generarPasswordTemporal();
+  const passwordHash = credenciales.hashear(passwordTemporal);
+  const venceEn = credenciales.calcularVencimiento();
+  const radicado = datosRepositorio.siguienteRadicado(new Date().getFullYear());
 
-  db.exec('BEGIN');
-  try {
-    usuario = credenciales.generarUsuario(estudiante, (nombreUsuario) =>
-      Boolean(
-        db
-          .prepare('SELECT 1 FROM usuarios WHERE usuario = ? LIMIT 1')
-          .get(nombreUsuario)
-      )
-    );
-    passwordTemporal = credenciales.generarPasswordTemporal();
-    venceEn = credenciales.calcularVencimiento();
+  const nuevoUsuario = {
+    usuario,
+    password_hash: passwordHash,
+    rol: 'estudiante',
+    numero_documento: estudiante.numero_documento,
+    estado: 'Activo',
+    debe_cambiar_password: 1,
+    password_temporal_vence: venceEn,
+    intentos_fallidos: 0,
+    bloqueado_hasta: null,
+    bloqueos_hoy: 0,
+    fecha_bloqueos: null,
+    bloqueo_manual: 0,
+  };
+  const nuevaSolicitud = {
+    radicado,
+    numero_documento: estudiante.numero_documento,
+    estado: 'Aprobada',
+    fecha_solicitud: new Date().toISOString(),
+    observaciones: '',
+  };
 
-    db.prepare(`
-      INSERT INTO usuarios (
-        usuario,
-        password_hash,
-        rol,
-        numero_documento,
-        estado,
-        debe_cambiar_password,
-        password_temporal_vence
-      ) VALUES (?, ?, ?, ?, ?, ?, ?)
-    `).run(
-      usuario,
-      credenciales.hashear(passwordTemporal),
-      'estudiante',
-      estudiante.numero_documento,
-      'Activo',
-      1,
-      venceEn
-    );
-
-    radicado = generarRadicado();
-    db.prepare(`
-      INSERT INTO solicitudes (radicado, numero_documento, estado)
-      VALUES (?, ?, ?)
-    `).run(radicado, estudiante.numero_documento, 'Aprobada');
-
-    db.exec('COMMIT');
-  } catch (error) {
-    db.exec('ROLLBACK');
-    throw error;
-  }
+  datosRepositorio.guardarUsuario(nuevoUsuario);
+  datosRepositorio.guardarSolicitud(nuevaSolicitud);
 
   const resultadoCorreo = correo.enviarCredenciales(
     estudiante,
@@ -249,6 +206,7 @@ function solicitarCuenta(datos) {
     correo: estudiante.correo,
     venceEn,
     correoEnviado: resultadoCorreo.ok,
+    ...(reglas.MOSTRAR_PASSWORD_DEMO ? { passwordTemporal } : {}),
   };
 }
 
