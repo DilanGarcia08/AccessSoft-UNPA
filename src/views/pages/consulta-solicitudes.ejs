@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1F4E8C">
+    <title><%= mensajes.TITULO_CONSULTA_MASIVA %> | AccessSoft UNPA</title>
+    <link rel="stylesheet" href="/css/estilos.css">
+  </head>
+  <body>
+    <%- include('../partials/encabezado') %>
+    <div class="contenedor acciones-retroceso">
+      <%- include('../partials/volver', {
+        ruta: '/panel-administrativo',
+        texto: mensajes.BOTON_VOLVER_PANEL_ADMIN
+      }) %>
+    </div>
+
+    <main class="contenedor contenido">
+      <section class="panel panel--consulta" aria-labelledby="titulo-consulta-masiva">
+        <h1 id="titulo-consulta-masiva"><%= mensajes.TITULO_CONSULTA_MASIVA %></h1>
+
+        <% if (alerta && alerta.tipo === 'error') { %>
+          <%- include('../partials/alerta', {
+            tipo: alerta.tipo,
+            mensaje: alerta.mensaje,
+            id: 'alerta-filtros'
+          }) %>
+        <% } %>
+
+        <form class="formulario formulario--filtro formulario--consulta" action="/consulta-solicitudes" method="get">
+          <div class="campo">
+            <label for="desde"><%= mensajes.LABEL_DESDE %></label>
+            <input
+              id="desde"
+              name="desde"
+              type="date"
+              value="<%= filtros.desde %>"
+              aria-invalid="<%= fechasInvalidas ? 'true' : 'false' %>"
+              aria-describedby="ayuda-desde<%= fechasInvalidas ? ' alerta-filtros' : '' %>"
+            >
+            <p class="campo__ayuda" id="ayuda-desde"><%= mensajes.AYUDA_FILTRO_FECHA %></p>
+          </div>
+          <div class="campo">
+            <label for="hasta"><%= mensajes.LABEL_HASTA %></label>
+            <input
+              id="hasta"
+              name="hasta"
+              type="date"
+              value="<%= filtros.hasta %>"
+              aria-invalid="<%= fechasInvalidas ? 'true' : 'false' %>"
+              aria-describedby="ayuda-hasta<%= fechasInvalidas ? ' alerta-filtros' : '' %>"
+            >
+            <p class="campo__ayuda" id="ayuda-hasta"><%= mensajes.AYUDA_FILTRO_FECHA %></p>
+          </div>
+          <div class="campo">
+            <label for="estado"><%= mensajes.LABEL_ESTADO_SOLICITUD %></label>
+            <select id="estado" name="estado" aria-invalid="false" aria-describedby="ayuda-estado">
+              <option value="" <%= filtros.estado ? '' : 'selected' %>><%= mensajes.OPCION_TODOS %></option>
+              <% estadosDisponibles.forEach((estado) => { %>
+                <option value="<%= estado %>" <%= filtros.estado === estado ? 'selected' : '' %>><%= estado %></option>
+              <% }) %>
+            </select>
+            <p class="campo__ayuda" id="ayuda-estado"><%= mensajes.AYUDA_FILTRO_ESTADO_CONSULTA %></p>
+          </div>
+          <div class="campo">
+            <label for="tipo"><%= mensajes.LABEL_TIPO_SOLICITUD %></label>
+            <select id="tipo" name="tipo" aria-invalid="false" aria-describedby="ayuda-tipo">
+              <option value="" <%= filtros.tipo ? '' : 'selected' %>><%= mensajes.OPCION_TODOS %></option>
+              <% if (filtros.tipo && ![mensajes.TIPO_INGRESO, mensajes.TIPO_CUENTA].includes(filtros.tipo)) { %>
+                <option value="<%= filtros.tipo %>" selected><%= filtros.tipo %></option>
+              <% } %>
+              <option value="Ingreso" <%= filtros.tipo === 'Ingreso' ? 'selected' : '' %>><%= mensajes.TIPO_INGRESO %></option>
+              <option value="Cuenta" <%= filtros.tipo === 'Cuenta' ? 'selected' : '' %>><%= mensajes.TIPO_CUENTA %></option>
+            </select>
+            <p class="campo__ayuda" id="ayuda-tipo"><%= mensajes.AYUDA_FILTRO_TIPO %></p>
+          </div>
+          <div class="campo">
+            <label for="programa"><%= mensajes.LABEL_PROGRAMA %></label>
+            <select id="programa" name="programa" aria-invalid="false" aria-describedby="ayuda-programa">
+              <option value="" <%= filtros.programa ? '' : 'selected' %>><%= mensajes.OPCION_TODOS %></option>
+              <% if (filtros.programa && !programas.some((programa) => filtros.programa === String(programa.id))) { %>
+                <option value="<%= filtros.programa %>" selected><%= filtros.programa %></option>
+              <% } %>
+              <% programas.forEach((programa) => { %>
+                <option value="<%= programa.id %>" <%= filtros.programa === String(programa.id) ? 'selected' : '' %>><%= programa.nombre %></option>
+              <% }) %>
+            </select>
+            <p class="campo__ayuda" id="ayuda-programa"><%= mensajes.AYUDA_FILTRO_PROGRAMA %></p>
+          </div>
+          <div class="campo">
+            <label for="texto"><%= mensajes.LABEL_ESTUDIANTE_BUSQUEDA %></label>
+            <input id="texto" name="texto" type="text" value="<%= filtros.texto %>" aria-invalid="false" aria-describedby="ayuda-estudiante">
+            <p class="campo__ayuda" id="ayuda-estudiante"><%= mensajes.AYUDA_FILTRO_ESTUDIANTE %></p>
+          </div>
+          <div class="acciones formulario__acciones">
+            <button class="boton" type="submit"><%= mensajes.BOTON_CONSULTAR %></button>
+            <a class="boton boton--secundario" href="/consulta-solicitudes"><%= mensajes.BOTON_LIMPIAR_FILTROS %></a>
+          </div>
+        </form>
+
+        <% if (alerta && alerta.tipo === 'informacion') { %>
+          <%- include('../partials/alerta', {
+            tipo: 'informacion',
+            mensaje: alerta.mensaje,
+            id: 'sin-resultados'
+          }) %>
+        <% } else if (filas.length > 0) { %>
+          <div class="tabla-contenedor" tabindex="0" aria-label="<%= mensajes.TITULO_CONSULTA_MASIVA %>">
+            <table class="tabla">
+              <caption><%= mensajes.TITULO_CONSULTA_MASIVA %></caption>
+              <thead>
+                <tr>
+                  <th scope="col"><%= mensajes.LABEL_RADICADO %></th>
+                  <th scope="col"><%= mensajes.LABEL_FECHA_SOLICITUD %></th>
+                  <th scope="col"><%= mensajes.LABEL_TIPO_SOLICITUD %></th>
+                  <th scope="col"><%= mensajes.LABEL_ESTUDIANTE %></th>
+                  <th scope="col"><%= mensajes.LABEL_NUMERO_DOCUMENTO %></th>
+                  <th scope="col"><%= mensajes.LABEL_PROGRAMA %></th>
+                  <th scope="col"><%= mensajes.LABEL_ESTADO_SOLICITUD %></th>
+                  <th scope="col"><%= mensajes.LABEL_ACCION %></th>
+                </tr>
+              </thead>
+              <tbody>
+                <% filas.forEach((fila) => { %>
+                  <tr>
+                    <td><%= fila.radicado %></td>
+                    <td><time datetime="<%= fila.fecha %>"><%= fila.fechaTexto %></time></td>
+                    <td><%= fila.tipo %></td>
+                    <td><%= fila.nombre %></td>
+                    <td><%= fila.documento %></td>
+                    <td><%= fila.programa %></td>
+                    <td><span class="estado estado--texto"><%= fila.estado %></span></td>
+                    <td>
+                      <% if (fila.gestionable) { %>
+                        <a
+                          class="boton boton--secundario boton--pequeno"
+                          href="<%= fila.detalleUrl %>"
+                          aria-label="<%= mensajes.etiquetaVerDetalleRadicado(fila.radicado) %>"
+                        ><%= mensajes.BOTON_VER_DETALLE %></a>
+                      <% } %>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+          <%- include('../partials/paginacion', { paginacion, mensajes }) %>
+        <% } %>
+      </section>
+    </main>
+
+    <%- include('../partials/pie') %>
+  </body>
+</html>

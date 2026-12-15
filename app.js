@@ -17,6 +17,8 @@ const consultaSolicitudRoutes = require('./src/routes/consulta-solicitud.routes'
 const recuperacionRoutes = require('./src/routes/recuperacion.routes');
 const gestionSolicitudesRoutes = require('./src/routes/gestion-solicitudes.routes');
 const cuentasRoutes = require('./src/routes/cuentas.routes');
+const auditoriaRoutes = require('./src/routes/auditoria.routes');
+const consultaMasivaRoutes = require('./src/routes/consulta-masiva.routes');
 
 const app = express();
 const sessionSecret = process.env.SESSION_SECRET;
@@ -52,6 +54,8 @@ app.use(bloqueaSiDebeCambiar);
 app.use(authRoutes);
 app.use(gestionSolicitudesRoutes);
 app.use(cuentasRoutes);
+app.use(auditoriaRoutes);
+app.use(consultaMasivaRoutes);
 app.use(solicitudRoutes);
 app.use(solicitudIngresoRoutes);
 app.use(consultaSolicitudRoutes);

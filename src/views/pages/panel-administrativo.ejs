@@ -34,18 +34,20 @@
           </article>
         <% } %>
 
-        <article class="tarjeta">
-          <div class="tarjeta__icono" aria-hidden="true">03</div>
-          <h2><%= mensajes.TARJETA_AUDITORIA %></h2>
-          <p><%= mensajes.TEXTO_FUNCIONALIDAD_PENDIENTE %></p>
-          <a class="boton boton--secundario" href="/espera-bloque/4B"><%= mensajes.TARJETA_AUDITORIA %></a>
-        </article>
+        <% if (usuario.rol === 'administrador') { %>
+          <article class="tarjeta">
+            <div class="tarjeta__icono" aria-hidden="true">03</div>
+            <h2><%= mensajes.TARJETA_AUDITORIA %></h2>
+            <p><%= mensajes.TEXTO_AUDITORIA %></p>
+            <a class="boton boton--secundario" href="/auditoria"><%= mensajes.TARJETA_AUDITORIA %></a>
+          </article>
+        <% } %>
 
         <article class="tarjeta">
           <div class="tarjeta__icono" aria-hidden="true">04</div>
           <h2><%= mensajes.TARJETA_CONSULTA_MASIVA %></h2>
-          <p><%= mensajes.TEXTO_FUNCIONALIDAD_PENDIENTE %></p>
-          <a class="boton boton--secundario" href="/espera-bloque/4B"><%= mensajes.TARJETA_CONSULTA_MASIVA %></a>
+          <p><%= mensajes.TEXTO_CONSULTA_MASIVA %></p>
+          <a class="boton boton--secundario" href="/consulta-solicitudes"><%= mensajes.TARJETA_CONSULTA_MASIVA %></a>
         </article>
 
         <article class="tarjeta">

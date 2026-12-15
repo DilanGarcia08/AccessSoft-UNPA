@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1F4E8C">
+    <title><%= mensajes.TITULO_AUDITORIA %> | AccessSoft UNPA</title>
+    <link rel="stylesheet" href="/css/estilos.css">
+  </head>
+  <body>
+    <%- include('../partials/encabezado') %>
+    <div class="contenedor acciones-retroceso">
+      <%- include('../partials/volver', {
+        ruta: '/panel-administrativo',
+        texto: mensajes.BOTON_VOLVER_PANEL_ADMIN
+      }) %>
+    </div>
+
+    <main class="contenedor contenido">
+      <section class="panel panel--consulta" aria-labelledby="titulo-auditoria">
+        <h1 id="titulo-auditoria"><%= mensajes.TITULO_AUDITORIA %></h1>
+
+        <% if (alerta && alerta.tipo === 'error') { %>
+          <%- include('../partials/alerta', {
+            tipo: alerta.tipo,
+            mensaje: alerta.mensaje,
+            id: 'alerta-filtros'
+          }) %>
+        <% } %>
+
+        <form class="formulario formulario--filtro formulario--consulta" action="/auditoria" method="get">
+          <div class="campo">
+            <label for="desde"><%= mensajes.LABEL_DESDE %></label>
+            <input
+              id="desde"
+              name="desde"
+              type="date"
+              value="<%= filtros.desde %>"
+              aria-invalid="<%= fechaInvalida ? 'true' : 'false' %>"
+              aria-describedby="ayuda-desde<%= fechaInvalida ? ' alerta-filtros' : '' %>"
+            >
+            <p class="campo__ayuda" id="ayuda-desde"><%= mensajes.AYUDA_FILTRO_FECHA %></p>
+          </div>
+          <div class="campo">
+            <label for="hasta"><%= mensajes.LABEL_HASTA %></label>
+            <input
+              id="hasta"
+              name="hasta"
+              type="date"
+              value="<%= filtros.hasta %>"
+              aria-invalid="<%= fechaInvalida ? 'true' : 'false' %>"
+              aria-describedby="ayuda-hasta<%= fechaInvalida ? ' alerta-filtros' : '' %>"
+            >
+            <p class="campo__ayuda" id="ayuda-hasta"><%= mensajes.AYUDA_FILTRO_FECHA %></p>
+          </div>
+          <div class="campo">
+            <label for="evento"><%= mensajes.LABEL_EVENTO %></label>
+            <select id="evento" name="evento" aria-invalid="false" aria-describedby="ayuda-evento">
+              <option value="" <%= filtros.evento ? '' : 'selected' %>><%= mensajes.OPCION_TODOS %></option>
+              <% eventosDisponibles.forEach((evento) => { %>
+                <option value="<%= evento %>" <%= filtros.evento === evento ? 'selected' : '' %>><%= evento %></option>
+              <% }) %>
+            </select>
+            <p class="campo__ayuda" id="ayuda-evento"><%= mensajes.AYUDA_FILTRO_EVENTO %></p>
+          </div>
+          <div class="campo">
+            <label for="actor"><%= mensajes.LABEL_ACTOR %></label>
+            <input id="actor" name="actor" type="text" value="<%= filtros.actor %>" aria-invalid="false" aria-describedby="ayuda-actor">
+            <p class="campo__ayuda" id="ayuda-actor"><%= mensajes.AYUDA_FILTRO_ACTOR %></p>
+          </div>
+          <div class="campo">
+            <label for="texto"><%= mensajes.LABEL_TEXTO_DETALLE %></label>
+            <input id="texto" name="texto" type="text" value="<%= filtros.texto %>" aria-invalid="false" aria-describedby="ayuda-texto">
+            <p class="campo__ayuda" id="ayuda-texto"><%= mensajes.AYUDA_FILTRO_DETALLE %></p>
+          </div>
+          <div class="acciones formulario__acciones">
+            <button class="boton" type="submit"><%= mensajes.BOTON_CONSULTAR %></button>
+            <a class="boton boton--secundario" href="/auditoria"><%= mensajes.BOTON_LIMPIAR_FILTROS %></a>
+          </div>
+        </form>
+
+        <% if (alerta && alerta.tipo === 'informacion') { %>
+          <%- include('../partials/alerta', {
+            tipo: 'informacion',
+            mensaje: alerta.mensaje,
+            id: 'sin-registros'
+          }) %>
+        <% } else if (registros.length > 0) { %>
+          <div class="tabla-contenedor" tabindex="0" aria-label="<%= mensajes.TITULO_AUDITORIA %>">
+            <table class="tabla">
+              <caption><%= mensajes.TITULO_AUDITORIA %></caption>
+              <thead>
+                <tr>
+                  <th scope="col"><%= mensajes.LABEL_FECHA_HORA %></th>
+                  <th scope="col"><%= mensajes.LABEL_EVENTO %></th>
+                  <th scope="col"><%= mensajes.LABEL_ACTOR %></th>
+                  <th scope="col"><%= mensajes.LABEL_DETALLE_AUDITORIA %></th>
+                </tr>
+              </thead>
+              <tbody>
+                <% registros.forEach((registro) => { %>
+                  <tr>
+                    <td><time datetime="<%= registro.fecha %>"><%= registro.fechaTexto %></time></td>
+                    <td><%= registro.evento %></td>
+                    <td><%= registro.actor %></td>
+                    <td><%= registro.detalle %></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+          <%- include('../partials/paginacion', { paginacion, mensajes }) %>
+        <% } %>
+      </section>
+    </main>
+
+    <%- include('../partials/pie') %>
+  </body>
+</html>

@@ -82,11 +82,11 @@ Los textos de etiquetas y ayudas de los formularios de filtro van en las vistas 
 
 ## 8. Trazabilidad
 
-| Requisito | Vista | Servicio / archivo |
-|---|---|---|
-| CU_011 / RF5.3 (consulta) | auditoria | auditoria.service, datos (lectura de bitácora) |
-| CU_011 curso alterno (sin permisos) | acceso-denegado | auditoria.service, middleware por rol |
-| RNF-AUD-01 (inalterable) | (sin vista) | datos.js (solo lectura y agregar) |
-| CU_008 / RF4.6 | consulta-solicitudes | consulta-solicitudes.service |
-| CU_008 (detalle de una solicitud) | detalle-solicitud (4A) | gestion-solicitudes.service |
-| RF5.1 | panel-administrativo | middlewares por rol, servicios |
+| Requisito | Ruta | Vista | Controlador / servicio / archivo |
+|---|---|---|---|
+| CU_011 / RF5.3 (consulta de solo lectura) | `GET /auditoria` | `pages/auditoria.ejs`, `partials/paginacion.ejs`, `partials/volver.ejs` | `routes/auditoria.routes.js`, `controllers/auditoria.controller.js`, `services/auditoria.service.js`, `controllers/paginacion.util.js` |
+| CU_011 curso alterno (sin permisos) | `GET /auditoria` | `pages/acceso-denegado.ejs` | `middlewares/sesion.middleware.js`, `routes/auditoria.routes.js` |
+| RNF-AUD-01 (bitácora inalterable) | — | — | `repositories/datos.js` (lectura mediante `listarBitacora` y escritura mediante `agregarBitacora`) |
+| CU_008 / RF4.6 (consulta masiva) | `GET /consulta-solicitudes` | `pages/consulta-solicitudes.ejs`, `partials/paginacion.ejs`, `partials/volver.ejs` | `routes/consulta-masiva.routes.js`, `controllers/consulta-solicitudes.controller.js`, `controllers/consulta-solicitudes.util.js`, `services/consulta-solicitudes.service.js`, `controllers/paginacion.util.js` |
+| CU_008 (detalle de una solicitud de ingreso) | `GET /gestion-solicitudes/:radicado?origen=consulta` | `pages/detalle-solicitud.ejs` | `routes/gestion-solicitudes.routes.js`, `controllers/gestion-solicitudes.controller.js`, `services/gestion-solicitudes.service.js` |
+| RF5.1 (acceso por rol) | `GET /auditoria`, `GET /consulta-solicitudes` | `pages/acceso-denegado.ejs`, `pages/panel-administrativo.ejs` | `middlewares/sesion.middleware.js`, rutas del bloque, `controllers/auth.controller.js` |

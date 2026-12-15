@@ -1,0 +1,32 @@
+<% if (paginacion) { %>
+  <p class="paginacion__resumen">
+    <%= mensajes.resumenPaginacion(paginacion.desde, paginacion.hasta, paginacion.total) %>
+  </p>
+  <nav class="paginacion" aria-label="<%= mensajes.LABEL_PAGINACION %>">
+    <ul class="paginacion__lista">
+      <li>
+        <% if (paginacion.anterior) { %>
+          <a class="paginacion__enlace" href="<%= paginacion.anterior %>"><%= mensajes.BOTON_ANTERIOR %></a>
+        <% } else { %>
+          <span class="paginacion__deshabilitado"><%= mensajes.BOTON_ANTERIOR %></span>
+        <% } %>
+      </li>
+      <% paginacion.numeros.forEach((elemento) => { %>
+        <li>
+          <% if (elemento.actual) { %>
+            <span class="paginacion__actual" aria-current="page"><%= elemento.numero %></span>
+          <% } else { %>
+            <a class="paginacion__enlace" href="<%= elemento.href %>"><%= elemento.numero %></a>
+          <% } %>
+        </li>
+      <% }) %>
+      <li>
+        <% if (paginacion.siguiente) { %>
+          <a class="paginacion__enlace" href="<%= paginacion.siguiente %>"><%= mensajes.BOTON_SIGUIENTE %></a>
+        <% } else { %>
+          <span class="paginacion__deshabilitado"><%= mensajes.BOTON_SIGUIENTE %></span>
+        <% } %>
+      </li>
+    </ul>
+  </nav>
+<% } %>

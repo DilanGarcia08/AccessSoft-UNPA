@@ -630,6 +630,24 @@ h1 {
   margin: 0;
 }
 
+.panel--consulta {
+  width: min(100%, 72rem);
+}
+
+.formulario--consulta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  align-items: start;
+}
+
+.formulario--consulta .campo {
+  min-width: 0;
+}
+
+.formulario--consulta .formulario__acciones {
+  grid-column: 1 / -1;
+}
+
 .tabla-contenedor {
   max-width: 100%;
   margin-block: 1.5rem;
@@ -682,6 +700,58 @@ h1 {
 
 .estado--texto {
   white-space: nowrap;
+}
+
+.paginacion__resumen {
+  margin: 0.75rem 0 0.35rem;
+  color: var(--color-texto);
+  font-weight: 700;
+}
+
+.paginacion__lista {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  list-style: none;
+}
+
+.paginacion__enlace,
+.paginacion__actual,
+.paginacion__deshabilitado {
+  min-width: 2.6rem;
+  min-height: 2.6rem;
+  padding: 0.45rem 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-bordes);
+  border-radius: 0.35rem;
+  font-weight: 700;
+}
+
+.paginacion__enlace {
+  background: var(--color-superficie);
+  color: var(--color-primario);
+  text-decoration: none;
+}
+
+.paginacion__enlace:hover {
+  background: var(--color-primario);
+  color: var(--color-superficie);
+}
+
+.paginacion__actual {
+  background: var(--color-primario);
+  border-color: var(--color-primario);
+  color: var(--color-superficie);
+}
+
+.paginacion__deshabilitado {
+  background: var(--color-fondo);
+  color: var(--color-texto-secundario);
 }
 
 .formulario--decision {

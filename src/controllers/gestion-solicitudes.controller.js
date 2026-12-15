@@ -1,6 +1,9 @@
 const reglas = require('../config/reglas');
 const mensajes = require('../config/mensajes');
 const gestionSolicitudes = require('../services/gestion-solicitudes.service');
+const {
+  contextoNavegacionDetalle,
+} = require('./consulta-solicitudes.util');
 
 const estadosValidos = [
   mensajes.ESTADO_EN_VALIDACION,
@@ -83,6 +86,7 @@ function mostrarDetalle(req, res) {
   const estadoRegreso = estadoDeRetorno(
     typeof req.query.estado === 'string' ? req.query.estado : ''
   );
+  const contexto = contextoNavegacionDetalle(req.query, estadoRegreso);
   const estadoDecision = req.session.estadoDecision || null;
   delete req.session.estadoDecision;
   const estadoFormulario =
@@ -107,6 +111,8 @@ function mostrarDetalle(req, res) {
       alerta: { tipo: 'error', mensaje },
       estadoFormulario,
       estadoRegreso,
+      rutaRegreso: contexto.rutaRegreso,
+      rutaAccionDecision: `/gestion-solicitudes/${encodeURIComponent(radicado)}/decision?${contexto.queryDecision}`,
       formatearFecha,
     });
   }
@@ -128,6 +134,8 @@ function mostrarDetalle(req, res) {
       : null,
     estadoFormulario,
     estadoRegreso,
+    rutaRegreso: contexto.rutaRegreso,
+    rutaAccionDecision: `/gestion-solicitudes/${encodeURIComponent(radicado)}/decision?${contexto.queryDecision}`,
     formatearFecha,
   });
 }
@@ -142,6 +150,7 @@ function procesarDecision(req, res) {
   const estadoRegreso = estadoDeRetorno(
     typeof req.query.estado === 'string' ? req.query.estado : ''
   );
+  const contexto = contextoNavegacionDetalle(req.query, estadoRegreso);
   const resultado = gestionSolicitudes.decidirSolicitud(
     actorDeSesion(req),
     radicado,
@@ -170,7 +179,7 @@ function procesarDecision(req, res) {
     };
     return res.redirect(
       303,
-      `/gestion-solicitudes/${encodeURIComponent(radicado)}?estado=${encodeURIComponent(estadoRegreso)}`
+      `/gestion-solicitudes/${encodeURIComponent(radicado)}?${contexto.queryDecision}`
     );
   }
 

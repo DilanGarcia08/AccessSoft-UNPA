@@ -230,15 +230,27 @@ test('personal y administrador ven tarjetas según su rol y el personal llega a 
     (await clientePersonal('/panel')).headers.get('location'),
     '/panel-administrativo'
   );
-  const espera4B = await clientePersonal('/espera-bloque/4B');
-  assert.match(await espera4B.text(), new RegExp(mensajes.pendienteBloque('4B')));
+  assert.equal(
+    extraerHrefPorTexto(htmlPersonal, mensajes.TARJETA_CONSULTA_MASIVA),
+    '/consulta-solicitudes'
+  );
+  assert.doesNotMatch(htmlPersonal, new RegExp(mensajes.TARJETA_AUDITORIA));
   const espera4C = await clientePersonal('/espera-bloque/4C');
   assert.match(await espera4C.text(), new RegExp(mensajes.pendienteBloque('4C')));
 
   const clienteAdmin = crearCliente();
   await iniciarSesion(clienteAdmin, 'admin', 'Admin#2026a');
   const panelAdmin = await clienteAdmin('/panel-administrativo');
-  assert.match(await panelAdmin.text(), /Cuentas bloqueadas/);
+  const htmlAdmin = await panelAdmin.text();
+  assert.match(htmlAdmin, /Cuentas bloqueadas/);
+  assert.equal(
+    extraerHrefPorTexto(htmlAdmin, mensajes.TARJETA_AUDITORIA),
+    '/auditoria'
+  );
+  assert.equal(
+    extraerHrefPorTexto(htmlAdmin, mensajes.TARJETA_CONSULTA_MASIVA),
+    '/consulta-solicitudes'
+  );
 });
 
 test('las rutas protegidas redirigen sin sesión y responden 403 a roles no autorizados', async () => {
@@ -396,11 +408,19 @@ test('el detalle presenta al aspirante y conserva observaciones al devolver un e
     observaciones: '   ',
   });
   assert.equal(envio.status, 303);
-  assert.equal(
+  const destinoError = new URL(
     envio.headers.get('location'),
-    `/gestion-solicitudes/${encodeURIComponent(solicitud.radicado)}?estado=${encodeURIComponent(mensajes.ESTADO_EN_VALIDACION)}`
+    'http://localhost'
   );
-  const paginaError = await cliente(envio.headers.get('location'));
+  assert.equal(
+    destinoError.pathname,
+    `/gestion-solicitudes/${encodeURIComponent(solicitud.radicado)}`
+  );
+  assert.equal(
+    destinoError.searchParams.get('estado'),
+    mensajes.ESTADO_EN_VALIDACION
+  );
+  const paginaError = await cliente(destinoError.pathname + destinoError.search);
   const htmlError = await paginaError.text();
   assert.match(htmlError, new RegExp(mensajes.OBSERVACION_OBLIGATORIA));
   assert.match(htmlError, /aria-invalid="true"[^>]*aria-describedby="ayuda-observaciones alerta-decision"/);
