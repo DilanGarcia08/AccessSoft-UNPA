@@ -236,8 +236,10 @@ test('personal y administrador ven tarjetas según su rol y el personal llega a 
     '/consulta-solicitudes'
   );
   assert.doesNotMatch(htmlPersonal, new RegExp(mensajes.TARJETA_AUDITORIA));
-  const espera4C = await clientePersonal('/espera-bloque/4C');
-  assert.match(await espera4C.text(), new RegExp(mensajes.pendienteBloque('4C')));
+  assert.equal(
+    extraerHrefPorTexto(htmlPersonal, mensajes.TARJETA_REPORTES),
+    '/reportes'
+  );
 
   const clienteAdmin = crearCliente();
   await iniciarSesion(clienteAdmin, 'admin', 'Admin#2026a');
@@ -255,6 +257,10 @@ test('personal y administrador ven tarjetas según su rol y el personal llega a 
   assert.equal(
     extraerHrefPorTexto(htmlAdmin, mensajes.TARJETA_CONSULTA_MASIVA),
     '/consulta-solicitudes'
+  );
+  assert.equal(
+    extraerHrefPorTexto(htmlAdmin, mensajes.TARJETA_REPORTES),
+    '/reportes'
   );
 });
 

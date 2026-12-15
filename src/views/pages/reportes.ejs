@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1F4E8C">
+    <title><%= mensajes.TITULO_REPORTES %> | AccessSoft UNPA</title>
+    <link rel="stylesheet" href="/css/estilos.css">
+  </head>
+  <body>
+    <%- include('../partials/encabezado') %>
+    <div class="contenedor acciones-retroceso">
+      <%- include('../partials/volver', {
+        ruta: '/panel-administrativo',
+        texto: mensajes.BOTON_VOLVER_PANEL_ADMIN
+      }) %>
+    </div>
+
+    <main class="contenedor contenido">
+      <section class="panel panel--consulta" aria-labelledby="titulo-reportes">
+        <h1 id="titulo-reportes"><%= mensajes.TITULO_REPORTES %></h1>
+        <p><%= mensajes.TEXTO_REPORTES %></p>
+
+        <% if (alerta) { %>
+          <%- include('../partials/alerta', {
+            tipo: alerta.tipo,
+            mensaje: alerta.mensaje,
+            id: 'alerta-reportes'
+          }) %>
+        <% } %>
+
+        <form class="formulario formulario--filtro formulario--consulta" action="/reportes" method="get">
+          <div class="campo">
+            <label for="tipo"><%= mensajes.LABEL_TIPO_REPORTE %></label>
+            <select id="tipo" name="tipo" aria-invalid="false" aria-describedby="ayuda-tipo-reporte">
+              <option value="" <%= tipoReporte ? '' : 'selected' %>><%= mensajes.OPCION_SELECCIONAR %></option>
+              <% if (tipoReporte && !Object.hasOwn(mensajes.NOMBRES_REPORTES, tipoReporte)) { %>
+                <option value="<%= tipoReporte %>" selected><%= tipoReporte %></option>
+              <% } %>
+              <% Object.entries(mensajes.NOMBRES_REPORTES).forEach(([clave, nombre]) => { %>
+                <option value="<%= clave %>" <%= tipoReporte === clave ? 'selected' : '' %>><%= nombre %></option>
+              <% }) %>
+            </select>
+            <p class="campo__ayuda" id="ayuda-tipo-reporte"><%= mensajes.AYUDA_TIPO_REPORTE %></p>
+          </div>
+
+          <div class="campo">
+            <label for="desde"><%= mensajes.LABEL_DESDE %></label>
+            <input
+              id="desde"
+              name="desde"
+              type="date"
+              value="<%= parametros.desde %>"
+              aria-invalid="<%= fechasInvalidas ? 'true' : 'false' %>"
+              aria-describedby="ayuda-desde<%= fechasInvalidas ? ' alerta-reportes' : '' %>"
+            >
+            <p class="campo__ayuda" id="ayuda-desde"><%= mensajes.AYUDA_FECHAS_REPORTE %></p>
+          </div>
+          <div class="campo">
+            <label for="hasta"><%= mensajes.LABEL_HASTA %></label>
+            <input
+              id="hasta"
+              name="hasta"
+              type="date"
+              value="<%= parametros.hasta %>"
+              aria-invalid="<%= fechasInvalidas ? 'true' : 'false' %>"
+              aria-describedby="ayuda-hasta<%= fechasInvalidas ? ' alerta-reportes' : '' %>"
+            >
+            <p class="campo__ayuda" id="ayuda-hasta"><%= mensajes.AYUDA_FECHAS_REPORTE %></p>
+          </div>
+
+          <div class="campo">
+            <label for="programa"><%= mensajes.LABEL_PROGRAMA %></label>
+            <select id="programa" name="programa" aria-invalid="false" aria-describedby="ayuda-programa">
+              <option value="" <%= parametros.programa ? '' : 'selected' %>><%= mensajes.OPCION_TODOS %></option>
+              <% if (parametros.programa && !programas.some((programa) => parametros.programa === String(programa.id))) { %>
+                <option value="<%= parametros.programa %>" selected><%= parametros.programa %></option>
+              <% } %>
+              <% programas.forEach((programa) => { %>
+                <option value="<%= programa.id %>" <%= parametros.programa === String(programa.id) ? 'selected' : '' %>><%= programa.nombre %></option>
+              <% }) %>
+            </select>
+            <p class="campo__ayuda" id="ayuda-programa"><%= mensajes.AYUDA_PROGRAMA_REPORTE %></p>
+          </div>
+
+          <div class="campo">
+            <label for="tipoSolicitud"><%= mensajes.LABEL_TIPO_SOLICITUD_REPORTE %></label>
+            <select id="tipoSolicitud" name="tipoSolicitud" aria-invalid="false" aria-describedby="ayuda-tipo-solicitud">
+              <option value="" <%= parametros.tipoSolicitud ? '' : 'selected' %>><%= mensajes.OPCION_TODAS_SOLICITUDES %></option>
+              <% if (parametros.tipoSolicitud && !['Ingreso', 'Cuenta'].includes(parametros.tipoSolicitud)) { %>
+                <option value="<%= parametros.tipoSolicitud %>" selected><%= parametros.tipoSolicitud %></option>
+              <% } %>
+              <option value="Ingreso" <%= parametros.tipoSolicitud === 'Ingreso' ? 'selected' : '' %>><%= mensajes.TIPO_INGRESO %></option>
+              <option value="Cuenta" <%= parametros.tipoSolicitud === 'Cuenta' ? 'selected' : '' %>><%= mensajes.TIPO_CUENTA %></option>
+            </select>
+            <p class="campo__ayuda" id="ayuda-tipo-solicitud"><%= mensajes.AYUDA_TIPO_SOLICITUD_REPORTE %></p>
+          </div>
+
+          <% if (tipoReporte === 'volumen') { %>
+            <div class="campo">
+              <label for="agrupacion"><%= mensajes.LABEL_AGRUPACION_REPORTE %></label>
+              <select id="agrupacion" name="agrupacion" aria-invalid="false" aria-describedby="ayuda-agrupacion">
+                <% if (parametros.agrupacion && !['dia', 'mes'].includes(parametros.agrupacion)) { %>
+                  <option value="<%= parametros.agrupacion %>" selected><%= parametros.agrupacion %></option>
+                <% } %>
+                <option value="dia" <%= parametros.agrupacion === 'dia' ? 'selected' : '' %>><%= mensajes.OPCION_DIA %></option>
+                <option value="mes" <%= !parametros.agrupacion || parametros.agrupacion === 'mes' ? 'selected' : '' %>><%= mensajes.OPCION_MES %></option>
+              </select>
+              <p class="campo__ayuda" id="ayuda-agrupacion"><%= mensajes.AYUDA_AGRUPACION_REPORTE %></p>
+            </div>
+          <% } %>
+
+          <div class="acciones formulario__acciones">
+            <button class="boton" type="submit"><%= mensajes.BOTON_GENERAR_REPORTE %></button>
+            <a class="boton boton--secundario" href="/reportes"><%= mensajes.BOTON_LIMPIAR_FILTROS %></a>
+          </div>
+        </form>
+
+        <% if (alerta && alerta.tipo === 'informacion') { %>
+          <%- include('../partials/alerta', {
+            tipo: 'informacion',
+            mensaje: alerta.mensaje,
+            id: 'sin-datos-reporte'
+          }) %>
+        <% } else if (resultado) { %>
+          <section aria-label="<%= mensajes.NOMBRES_REPORTES[resultado.tipoReporte] %>">
+            <% if (resultado.tipoReporte === 'estados') { %>
+              <dl class="resumen">
+                <div class="resumen__fila">
+                  <dt><%= mensajes.LABEL_TOTAL_SOLICITUDES %></dt>
+                  <dd><%= resultado.total %></dd>
+                </div>
+                <div class="resumen__fila">
+                  <dt><%= mensajes.LABEL_DECIDIDAS %></dt>
+                  <dd><%= resultado.decididas %></dd>
+                </div>
+                <div class="resumen__fila">
+                  <dt><%= mensajes.LABEL_TASA_APROBACION %></dt>
+                  <dd><%= porcentajes.aprobacion %></dd>
+                </div>
+                <div class="resumen__fila">
+                  <dt><%= mensajes.LABEL_TASA_RECHAZO %></dt>
+                  <dd><%= porcentajes.rechazo %></dd>
+                </div>
+              </dl>
+
+              <div class="tabla-contenedor" tabindex="0" aria-label="<%= mensajes.CAPTION_ESTADOS_REPORTE %>">
+                <table class="tabla">
+                  <caption><%= mensajes.CAPTION_ESTADOS_REPORTE %></caption>
+                  <thead>
+                    <tr>
+                      <th scope="col"><%= mensajes.LABEL_ESTADO_SOLICITUD %></th>
+                      <th scope="col"><%= mensajes.LABEL_CANTIDAD_REPORTE %></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% resultado.porEstado.forEach((fila) => { %>
+                      <tr><td><%= fila.estado %></td><td><%= fila.cantidad %></td></tr>
+                    <% }) %>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="tabla-contenedor" tabindex="0" aria-label="<%= mensajes.CAPTION_PROGRAMAS_REPORTE %>">
+                <table class="tabla">
+                  <caption><%= mensajes.CAPTION_PROGRAMAS_REPORTE %></caption>
+                  <thead>
+                    <tr>
+                      <th scope="col"><%= mensajes.LABEL_PROGRAMA %></th>
+                      <th scope="col"><%= mensajes.LABEL_TOTAL_SOLICITUDES %></th>
+                      <th scope="col"><%= mensajes.LABEL_APROBADAS_REPORTE %></th>
+                      <th scope="col"><%= mensajes.LABEL_RECHAZADAS_REPORTE %></th>
+                      <th scope="col"><%= mensajes.LABEL_OTRAS_REPORTE %></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% resultado.porPrograma.forEach((fila) => { %>
+                      <tr>
+                        <td><%= fila.programa %></td>
+                        <td><%= fila.total %></td>
+                        <td><%= fila.aprobadas %></td>
+                        <td><%= fila.rechazadas %></td>
+                        <td><%= fila.otras %></td>
+                      </tr>
+                    <% }) %>
+                  </tbody>
+                </table>
+              </div>
+            <% } else if (resultado.tipoReporte === 'volumen') { %>
+              <dl class="resumen">
+                <div class="resumen__fila">
+                  <dt><%= mensajes.LABEL_TOTAL_SOLICITUDES %></dt>
+                  <dd><%= resultado.total %></dd>
+                </div>
+              </dl>
+              <div class="tabla-contenedor" tabindex="0" aria-label="<%= mensajes.CAPTION_VOLUMEN_REPORTE %>">
+                <table class="tabla">
+                  <caption><%= mensajes.CAPTION_VOLUMEN_REPORTE %></caption>
+                  <thead>
+                    <tr>
+                      <th scope="col"><%= mensajes.LABEL_PERIODO_REPORTE %></th>
+                      <th scope="col"><%= mensajes.LABEL_CANTIDAD_REPORTE %></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% resultado.periodos.forEach((fila) => { %>
+                      <tr><td><%= fila.periodo %></td><td><%= fila.cantidad %></td></tr>
+                    <% }) %>
+                  </tbody>
+                </table>
+              </div>
+            <% } else if (resultado.tipoReporte === 'tiempos') { %>
+              <dl class="resumen">
+                <div class="resumen__fila">
+                  <dt><%= mensajes.LABEL_DECIDIDAS %></dt>
+                  <dd><%= resultado.decididas %></dd>
+                </div>
+                <div class="resumen__fila">
+                  <dt><%= mensajes.LABEL_PROMEDIO_REPORTE %></dt>
+                  <dd><%= resultado.promedioTexto %></dd>
+                </div>
+                <div class="resumen__fila">
+                  <dt><%= mensajes.LABEL_MINIMO_REPORTE %></dt>
+                  <dd><%= resultado.minimoTexto %></dd>
+                </div>
+                <div class="resumen__fila">
+                  <dt><%= mensajes.LABEL_MAXIMO_REPORTE %></dt>
+                  <dd><%= resultado.maximoTexto %></dd>
+                </div>
+              </dl>
+            <% } %>
+            <div class="acciones">
+              <a class="boton" href="<%= exportUrl %>"><%= mensajes.BOTON_EXPORTAR_CSV %></a>
+            </div>
+          </section>
+        <% } %>
+      </section>
+    </main>
+
+    <%- include('../partials/pie') %>
+  </body>
+</html>

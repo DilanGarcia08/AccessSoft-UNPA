@@ -123,7 +123,8 @@ Los mensajes de login, bloqueo, vigencia y recuperación que hoy tienen el núme
 | RN-04 (intentos, bloqueo, bloqueos por día) | (sin vista) | auth.service vía parametros.service |
 | RF2.6 (sesión) | (sin vista) | middleware de sesión vía parametros.service |
 | CU_003 (vigencia del enlace) | (sin vista) | recuperacion.service vía parametros.service |
-| CU_010 / RF5.4 | reportes | reportes.service |
-| CU_010 (exportar) | reportes | reportes.service, exportación CSV |
-| CU_010 curso alterno (sin datos) | reportes (mensaje informativo) | reportes.service |
+| CU_010 / RF5.4 (formularios y resultados GET) | `GET /reportes` | `pages/reportes.ejs`, `partials/volver.ejs`, `partials/alerta.ejs` | `routes/reportes.routes.js`, `controllers/reportes.controller.js`, `services/reportes.service.js`, `config/mensajes.js` |
+| CU_010 (exportar, D4C-14) | `GET /reportes/exportar` | Descarga CSV desde `pages/reportes.ejs` | `routes/reportes.routes.js`, `controllers/reportes.controller.js`, `services/reportes.service.js` |
+| CU_010 curso alterno (sin datos, D4C-15) | `GET /reportes` | `pages/reportes.ejs` (mensaje informativo) | `controllers/reportes.controller.js`, `services/reportes.service.js` |
+| RF5.1 / D4C-12 (acceso por rol) | `GET /reportes`, `GET /reportes/exportar` | `pages/acceso-denegado.ejs`, `pages/reportes.ejs` | `middlewares/sesion.middleware.js`, `routes/reportes.routes.js`, `controllers/reportes.controller.js` |
 | RF5.3 | (se consulta en CU_011) | bitacora.service |
