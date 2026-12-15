@@ -20,6 +20,8 @@ const reglas = {
   MAX_INTENTOS_FALLIDOS: 3,
   // En desarrollo puedes poner BLOQUEO_MIN=1 en .env para no esperar 15 minutos.
   BLOQUEO_MINUTOS: Number(process.env.BLOQUEO_MIN) || 15,
+  // D28 PROPUESTO: vigencia de los enlaces de recuperación de contraseña.
+  TOKEN_RECUPERACION_MINUTOS: Number(process.env.TOKEN_MIN) || 30,
   // "Si se superan 3 bloqueos en un mismo día" -> desbloqueo manual por el administrador (ver docs/requisitos.md, decisión D2).
   MAX_BLOQUEOS_POR_DIA: 3,
 

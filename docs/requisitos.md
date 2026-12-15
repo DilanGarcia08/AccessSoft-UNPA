@@ -133,3 +133,4 @@ Los datos se guardan en el archivo local `db/datos.json`, que contiene una colec
 | RF5.3 | (sin vista; se consulta en CU_011) | `agregarBitacora` en src/repositories/datos.js |
 
 Requisitos del Bloque 2: [docs/requisitos-bloque2.md](./requisitos-bloque2.md).
+Requisitos del Bloque 3: [docs/requisitos-bloque3.md](./requisitos-bloque3.md).

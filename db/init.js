@@ -19,6 +19,9 @@ function inicializar() {
   if (!Array.isArray(seed.aspirantes)) {
     throw new TypeError('El archivo seed debe incluir la sección aspirantes.');
   }
+  if (!Array.isArray(seed.recuperaciones)) {
+    seed.recuperaciones = [];
+  }
 
   datos.inicializarDatos(seed);
   datos.guardarUsuario({

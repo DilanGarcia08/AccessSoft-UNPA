@@ -70,6 +70,14 @@ const mensajes = {
   SOLICITUD_NO_ENCONTRADA: 'No encontramos una solicitud con los datos ingresados.',
   // PROPUESTO: aviso informativo para estudiantes sin solicitudes (RF3.6).
   SIN_SOLICITUDES: 'Aún no tienes solicitudes registradas.',
+  // PROPUESTO: mensajes del flujo de recuperación de contraseña CU_003 (D28).
+  CUENTA_NO_EXISTE: 'No existe una cuenta asociada al correo o a la identificación ingresados.',
+  RECUPERACION_ENVIADA:
+    `Hemos enviado un enlace de recuperación a tu correo registrado. El enlace vence en ${reglas.TOKEN_RECUPERACION_MINUTOS} minutos.`,
+  ENLACE_EXPIRADO: 'El enlace de recuperación expiró o ya fue utilizado. Inicia el proceso de recuperación nuevamente.',
+  RECUPERACION_EXITO: 'Contraseña restablecida correctamente. Ya puedes iniciar sesión con tu nueva contraseña.',
+  ASUNTO_RECUPERACION: 'Recuperación de contraseña',
+  ASUNTO_PASSWORD_RESTABLECIDA: 'Contraseña restablecida',
   // PROPUESTO: textos de interfaz para el flujo CU_002 y los paneles.
   LABEL_USUARIO_LOGIN: 'Usuario',
   LABEL_PASSWORD_LOGIN: 'Contraseña',

@@ -16,6 +16,7 @@ const SECCIONES = [
   'solicitudes',
   'correos',
   'bitacora',
+  'recuperaciones',
 ];
 
 // RF5.3: valida que el archivo contenga todas las colecciones requeridas.
@@ -49,6 +50,9 @@ function leerDatos() {
     });
   }
 
+  if (!Array.isArray(datos.recuperaciones)) {
+    datos.recuperaciones = [];
+  }
   validarDatos(datos);
   return datos;
 }
@@ -105,6 +109,30 @@ function buscarEstudiante(tipo, numero) {
     ...estudiante,
     programa: programa?.nombre || null,
   };
+}
+
+// RF2.4 y D27: busca un estudiante por correo sin distinguir mayúsculas.
+function buscarEstudiantePorCorreo(correo) {
+  const correoNormalizado =
+    typeof correo === 'string' ? correo.trim().toLocaleLowerCase('en') : '';
+  const estudiante = leerDatos().estudiantes.find(
+    (registro) =>
+      typeof registro.correo === 'string' &&
+      registro.correo.trim().toLocaleLowerCase('en') === correoNormalizado
+  );
+  return estudiante ? { ...estudiante } : null;
+}
+
+// RF2.4 y D27: normaliza puntos y espacios únicamente en la búsqueda de recuperación.
+function buscarEstudiantePorDocumentoRecuperacion(numero) {
+  const normalizarDocumento = (valor) =>
+    typeof valor === 'string' ? valor.replace(/[.\s]/g, '') : '';
+  const documentoNormalizado = normalizarDocumento(numero);
+  const estudiante = leerDatos().estudiantes.find(
+    (registro) =>
+      normalizarDocumento(registro.numero_documento) === documentoNormalizado
+  );
+  return estudiante ? { ...estudiante } : null;
 }
 
 // RF2.2 y RF3.3: busca el registro simulado de Admisiones por documento.
@@ -286,6 +314,78 @@ function guardarCorreo(correo) {
   return { ...guardado };
 }
 
+// RF2.4 y D28: guarda únicamente el hash del token y sus fechas de vigencia.
+function guardarRecuperacion(recuperacion) {
+  if (
+    !recuperacion ||
+    typeof recuperacion.usuario !== 'string' ||
+    !recuperacion.usuario ||
+    typeof recuperacion.token_hash !== 'string' ||
+    !recuperacion.token_hash ||
+    typeof recuperacion.creado_en !== 'string' ||
+    typeof recuperacion.vence_en !== 'string'
+  ) {
+    throw new TypeError('La recuperación requiere usuario, hash y fechas válidas.');
+  }
+
+  const datos = leerDatos();
+  if (
+    datos.recuperaciones.some(
+      (registro) => registro.token_hash === recuperacion.token_hash
+    )
+  ) {
+    throw new Error('El hash del token de recuperación ya existe.');
+  }
+
+  const guardada = {
+    usuario: recuperacion.usuario,
+    token_hash: recuperacion.token_hash,
+    creado_en: recuperacion.creado_en,
+    vence_en: recuperacion.vence_en,
+    usado: Boolean(recuperacion.usado),
+  };
+  datos.recuperaciones.push(guardada);
+  guardarDatos(datos);
+  return { ...guardada };
+}
+
+// RF2.4 y D28: localiza el registro de recuperación usando el hash del token.
+function buscarRecuperacionPorHash(tokenHash) {
+  const recuperacion = leerDatos().recuperaciones.find(
+    (registro) => registro.token_hash === tokenHash
+  );
+  return recuperacion ? { ...recuperacion } : null;
+}
+
+// RF2.4 y D28: marca como usado el token sin eliminar ni alterar el historial.
+function marcarRecuperacionUsada(tokenHash) {
+  const datos = leerDatos();
+  const recuperacion = datos.recuperaciones.find(
+    (registro) => registro.token_hash === tokenHash
+  );
+  if (!recuperacion) {
+    throw new Error('No se encontró el token de recuperación.');
+  }
+  recuperacion.usado = true;
+  guardarDatos(datos);
+  return { ...recuperacion };
+}
+
+// RF2.4 y D28: invalida los enlaces anteriores de una cuenta.
+function invalidarRecuperaciones(usuario) {
+  const datos = leerDatos();
+  let cambios = false;
+  for (const recuperacion of datos.recuperaciones) {
+    if (recuperacion.usuario === usuario && !recuperacion.usado) {
+      recuperacion.usado = true;
+      cambios = true;
+    }
+  }
+  if (cambios) {
+    guardarDatos(datos);
+  }
+}
+
 // RF5.3: agrega una entrada a la bitácora; no existe operación de edición o borrado.
 function agregarBitacora(evento, actor, detalle) {
   if (typeof evento !== 'string' || typeof actor !== 'string') {
@@ -310,6 +410,8 @@ module.exports = {
   obtenerDatos,
   listarProgramas,
   buscarEstudiante,
+  buscarEstudiantePorCorreo,
+  buscarEstudiantePorDocumentoRecuperacion,
   buscarAspirante,
   buscarUsuario,
   usuarioPorDocumento,
@@ -319,5 +421,9 @@ module.exports = {
   guardarSolicitud,
   listarSolicitudesPorDocumento,
   guardarCorreo,
+  guardarRecuperacion,
+  buscarRecuperacionPorHash,
+  marcarRecuperacionUsada,
+  invalidarRecuperaciones,
   agregarBitacora,
 };
