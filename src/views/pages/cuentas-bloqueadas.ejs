@@ -9,6 +9,12 @@
   </head>
   <body>
     <%- include('../partials/encabezado') %>
+    <div class="contenedor acciones-retroceso">
+      <%- include('../partials/volver', {
+        ruta: '/panel-administrativo',
+        texto: mensajes.BOTON_VOLVER_PANEL_ADMIN
+      }) %>
+    </div>
 
     <main class="contenedor contenido">
       <section class="panel" aria-labelledby="titulo-cuentas-bloqueadas">

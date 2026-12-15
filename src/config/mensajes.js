@@ -215,6 +215,9 @@ const mensajes = {
   BOTON_VER_DETALLE: 'Ver detalle',
   BOTON_DESBLOQUEAR: 'Desbloquear',
   BOTON_VOLVER_PANEL: 'Volver a mi panel',
+  // PROPUESTO: navegación de retorno para pantallas administrativas (D4A-13).
+  BOTON_VOLVER_PANEL_ADMIN: 'Volver al panel',
+  BOTON_VOLVER_PANEL_ADMINISTRATIVO: 'Volver al panel administrativo',
   DECISION_APROBAR: 'Aprobar',
   DECISION_RECHAZAR: 'Rechazar',
   DECISION_PENDIENTE: 'Dejar pendiente',

@@ -9,6 +9,12 @@
   </head>
   <body>
     <%- include('../partials/encabezado') %>
+    <div class="contenedor acciones-retroceso">
+      <%- include('../partials/volver', {
+        ruta: '/panel-administrativo',
+        texto: mensajes.BOTON_VOLVER_PANEL_ADMINISTRATIVO
+      }) %>
+    </div>
 
     <main class="contenedor contenido">
       <section class="panel panel--pendiente" aria-labelledby="titulo-espera-bloque">
@@ -17,9 +23,6 @@
           tipo: 'informacion',
           mensaje
         }) %>
-        <div class="acciones">
-          <a class="boton" href="/panel-administrativo"><%= mensajes.BOTON_VOLVER_PANEL %></a>
-        </div>
       </section>
     </main>
 

@@ -170,6 +170,18 @@ function enviarFormulario(cliente, formulario, valores = {}) {
   });
 }
 
+// RNF-ACC-01 y D4A-13: obtiene el destino de un enlace visible del HTML.
+function extraerHrefPorTexto(html, texto) {
+  const enlace = [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)].find(
+    ([, , contenido]) =>
+      contenido.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim() === texto
+  );
+  assert.ok(enlace, `No se encontró el enlace "${texto}".`);
+  const href = enlace[1].match(/\bhref="([^"]+)"/i)?.[1];
+  assert.ok(href, `El enlace "${texto}" debe tener href.`);
+  return href.replace(/&amp;/g, '&');
+}
+
 // RF2.3: inicia sesión usando action, method y campos del formulario real.
 async function iniciarSesion(cliente, usuario, password) {
   const pagina = await cliente('/iniciar-sesion');
@@ -252,6 +264,90 @@ test('las rutas protegidas redirigen sin sesión y responden 403 a roles no auto
   assert.match(await respuesta.text(), new RegExp(mensajes.BOTON_VOLVER_PANEL));
 });
 
+test('las pantallas administrativas enlazan al panel o conservan el filtro de lista', async () => {
+  const solicitud = solicitarAna();
+  const clientePersonal = crearCliente();
+  await iniciarSesion(clientePersonal, 'personal', 'Personal#2026a');
+
+  const bandeja = await clientePersonal('/gestion-solicitudes?estado=Todas');
+  const htmlBandeja = await bandeja.text();
+  assert.equal(
+    extraerHrefPorTexto(htmlBandeja, mensajes.BOTON_VOLVER_PANEL_ADMIN),
+    '/panel-administrativo'
+  );
+  const hrefDetalle = extraerHrefPorTexto(htmlBandeja, mensajes.BOTON_REVISAR);
+  assert.match(hrefDetalle, /\?estado=Todas$/);
+  const detalle = await clientePersonal(hrefDetalle);
+  const htmlDetalle = await detalle.text();
+  const hrefLista = extraerHrefPorTexto(
+    htmlDetalle,
+    mensajes.BOTON_VOLVER_LISTA_GESTION
+  );
+  assert.equal(hrefLista, '/gestion-solicitudes?estado=Todas');
+  assert.equal(
+    extraerHrefPorTexto(htmlDetalle, mensajes.BOTON_CANCELAR_GESTION),
+    hrefLista
+  );
+  const listaRetorno = await clientePersonal(hrefLista);
+  assert.match(
+    await listaRetorno.text(),
+    /<option value="Todas" selected/
+  );
+
+  const formularioDecision = extraerFormulario(htmlDetalle, [
+    'decision',
+    'observaciones',
+  ]);
+  const decision = await enviarFormulario(
+    clientePersonal,
+    formularioDecision,
+    { decision: 'aprobar', observaciones: '' }
+  );
+  const resultado = await clientePersonal(decision.headers.get('location'));
+  const htmlResultado = await resultado.text();
+  assert.equal(
+    extraerHrefPorTexto(htmlResultado, mensajes.BOTON_VOLVER_BANDEJA),
+    '/gestion-solicitudes'
+  );
+  assert.equal(
+    extraerHrefPorTexto(htmlResultado, mensajes.BOTON_VOLVER_PANEL_ADMIN),
+    '/panel-administrativo'
+  );
+
+  for (const bloque of ['4B', '4C']) {
+    const espera = await clientePersonal(`/espera-bloque/${bloque}`);
+    assert.equal(
+      extraerHrefPorTexto(
+        await espera.text(),
+        mensajes.BOTON_VOLVER_PANEL_ADMINISTRATIVO
+      ),
+      '/panel-administrativo'
+    );
+  }
+
+  const clienteAdmin = crearCliente();
+  await iniciarSesion(clienteAdmin, 'admin', 'Admin#2026a');
+  const cuentas = await clienteAdmin('/cuentas-bloqueadas');
+  assert.equal(
+    extraerHrefPorTexto(
+      await cuentas.text(),
+      mensajes.BOTON_VOLVER_PANEL_ADMIN
+    ),
+    '/panel-administrativo'
+  );
+
+  const clienteEstudiante = crearCliente();
+  await iniciarSesion(clienteEstudiante, 'estudiante', 'Estudiante#2026a');
+  const denegado = await clienteEstudiante('/gestion-solicitudes');
+  assert.equal(
+    extraerHrefPorTexto(
+      await denegado.text(),
+      mensajes.BOTON_VOLVER_PANEL
+    ),
+    '/panel'
+  );
+});
+
 test('la bandeja muestra a Ana, filtra por estado y usa el estado por defecto si es inválido', async () => {
   const solicitud = solicitarAna();
   const cliente = crearCliente();
@@ -302,7 +398,7 @@ test('el detalle presenta al aspirante y conserva observaciones al devolver un e
   assert.equal(envio.status, 303);
   assert.equal(
     envio.headers.get('location'),
-    `/gestion-solicitudes/${encodeURIComponent(solicitud.radicado)}`
+    `/gestion-solicitudes/${encodeURIComponent(solicitud.radicado)}?estado=${encodeURIComponent(mensajes.ESTADO_EN_VALIDACION)}`
   );
   const paginaError = await cliente(envio.headers.get('location'));
   const htmlError = await paginaError.text();

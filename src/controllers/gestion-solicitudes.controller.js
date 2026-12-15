@@ -43,13 +43,17 @@ function mensajeDeError(tipo) {
   return mensajesError[tipo];
 }
 
+function estadoDeRetorno(estado) {
+  return estadosValidos.includes(estado)
+    ? estado
+    : mensajes.ESTADO_EN_VALIDACION;
+}
+
 // RF5.5 y D4A-2: lista solicitudes de ingreso con un estado permitido.
 function mostrarLista(req, res) {
   const estadoSolicitado =
     typeof req.query.estado === 'string' ? req.query.estado : '';
-  const estado = estadosValidos.includes(estadoSolicitado)
-    ? estadoSolicitado
-    : mensajes.ESTADO_EN_VALIDACION;
+  const estado = estadoDeRetorno(estadoSolicitado);
   const resultado = gestionSolicitudes.listarParaGestion(actorDeSesion(req), estado);
 
   if (!Array.isArray(resultado)) {
@@ -76,6 +80,9 @@ function mostrarLista(req, res) {
 // RF5.5 y D4A-3: presenta el detalle y consume una sola vez los errores PRG.
 function mostrarDetalle(req, res) {
   const radicado = req.params.radicado;
+  const estadoRegreso = estadoDeRetorno(
+    typeof req.query.estado === 'string' ? req.query.estado : ''
+  );
   const estadoDecision = req.session.estadoDecision || null;
   delete req.session.estadoDecision;
   const estadoFormulario =
@@ -99,6 +106,7 @@ function mostrarDetalle(req, res) {
       solicitud: null,
       alerta: { tipo: 'error', mensaje },
       estadoFormulario,
+      estadoRegreso,
       formatearFecha,
     });
   }
@@ -119,6 +127,7 @@ function mostrarDetalle(req, res) {
       ? { tipo: 'error', mensaje: estadoFormulario.alerta }
       : null,
     estadoFormulario,
+    estadoRegreso,
     formatearFecha,
   });
 }
@@ -130,6 +139,9 @@ function procesarDecision(req, res) {
   const observaciones =
     typeof req.body.observaciones === 'string' ? req.body.observaciones : '';
   const radicado = req.params.radicado;
+  const estadoRegreso = estadoDeRetorno(
+    typeof req.query.estado === 'string' ? req.query.estado : ''
+  );
   const resultado = gestionSolicitudes.decidirSolicitud(
     actorDeSesion(req),
     radicado,
@@ -156,7 +168,10 @@ function procesarDecision(req, res) {
       alerta,
       tipoError: resultado.tipo,
     };
-    return res.redirect(303, `/gestion-solicitudes/${encodeURIComponent(radicado)}`);
+    return res.redirect(
+      303,
+      `/gestion-solicitudes/${encodeURIComponent(radicado)}?estado=${encodeURIComponent(estadoRegreso)}`
+    );
   }
 
   req.session.resultadoGestion = {

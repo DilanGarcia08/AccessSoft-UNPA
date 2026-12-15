@@ -9,6 +9,16 @@
   </head>
   <body>
     <%- include('../partials/encabezado') %>
+    <div class="contenedor acciones-retroceso">
+      <%- include('../partials/volver', {
+        ruta: '/gestion-solicitudes',
+        texto: mensajes.BOTON_VOLVER_BANDEJA
+      }) %>
+      <%- include('../partials/volver', {
+        ruta: '/panel-administrativo',
+        texto: mensajes.BOTON_VOLVER_PANEL_ADMIN
+      }) %>
+    </div>
 
     <main class="contenedor contenido">
       <section class="panel panel--resultado" aria-labelledby="titulo-resultado-gestion">
@@ -54,7 +64,6 @@
         <% } %>
 
         <div class="acciones">
-          <a class="boton" href="/gestion-solicitudes"><%= mensajes.BOTON_VOLVER_BANDEJA %></a>
           <a class="boton boton--secundario" href="/gestion-solicitudes/<%= encodeURIComponent(resultado.radicado) %>"><%= mensajes.BOTON_VER_DETALLE %></a>
         </div>
       </section>

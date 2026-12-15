@@ -9,6 +9,12 @@
   </head>
   <body>
     <%- include('../partials/encabezado') %>
+    <div class="contenedor acciones-retroceso">
+      <%- include('../partials/volver', {
+        ruta: `/gestion-solicitudes?estado=${encodeURIComponent(estadoRegreso)}`,
+        texto: mensajes.BOTON_VOLVER_LISTA_GESTION
+      }) %>
+    </div>
 
     <main class="contenedor contenido">
       <section class="panel" aria-labelledby="titulo-detalle">
@@ -21,11 +27,7 @@
           }) %>
         <% } %>
 
-        <% if (!solicitud) { %>
-          <div class="acciones">
-            <a class="boton" href="/gestion-solicitudes"><%= mensajes.BOTON_VOLVER_LISTA_GESTION %></a>
-          </div>
-        <% } else { %>
+        <% if (solicitud) { %>
           <dl class="resumen">
             <div class="resumen__fila">
               <dt><%= mensajes.LABEL_RADICADO %></dt>
@@ -104,7 +106,7 @@
           <% if (solicitud.estado === mensajes.ESTADO_EN_VALIDACION) { %>
             <form
               class="formulario formulario--una-columna formulario--decision"
-              action="/gestion-solicitudes/<%= encodeURIComponent(solicitud.radicado) %>/decision"
+              action="/gestion-solicitudes/<%= encodeURIComponent(solicitud.radicado) %>/decision?estado=<%= encodeURIComponent(estadoRegreso) %>"
               method="post"
               novalidate
             >
@@ -148,7 +150,7 @@
 
               <div class="acciones formulario__acciones">
                 <button class="boton" type="submit"><%= mensajes.BOTON_REGISTRAR_DECISION %></button>
-                <a class="boton boton--secundario" href="/gestion-solicitudes"><%= mensajes.BOTON_CANCELAR_GESTION %></a>
+                <a class="boton boton--secundario" href="/gestion-solicitudes?estado=<%= encodeURIComponent(estadoRegreso) %>"><%= mensajes.BOTON_CANCELAR_GESTION %></a>
               </div>
             </form>
           <% } else if (!estadoFormulario.alerta) { %>
@@ -157,10 +159,6 @@
               mensaje: mensajes.SOLICITUD_YA_GESTIONADA
             }) %>
           <% } %>
-
-          <div class="acciones">
-            <a class="boton boton--secundario" href="/gestion-solicitudes"><%= mensajes.BOTON_VOLVER_LISTA_GESTION %></a>
-          </div>
         <% } %>
       </section>
     </main>

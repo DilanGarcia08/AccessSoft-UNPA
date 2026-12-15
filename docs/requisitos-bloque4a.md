@@ -55,6 +55,7 @@ También aplican RN-02 (nombre de usuario) y RN-03 (contraseña temporal de 72 h
 - **D4A-10. Panel.** `/panel-administrativo` lo usan `personal` y `administrador` y muestra tarjetas según el rol: «Gestionar solicitudes» (ambos), «Cuentas bloqueadas» (solo administrador). «Auditoría» y «Consulta masiva» llevan a la pantalla de espera `pendienteBloque('4B')`, y «Parámetros» y «Reportes» a `pendienteBloque('4C')`.
 - **D4A-11. Login del personal.** Entra por CU_002 como cualquier usuario y va a `/panel-administrativo`. No usa CU_003 (recuperación), igual que el administrador: el documento define esa recuperación solo para el estudiante.
 - **D4A-12. Defensa en los servicios.** Cada servicio recibe el actor `{ usuario, rol }` y rechaza el rol que no corresponde (`sin_permiso`), además del middleware de rutas. Así RF5.1 no depende solo de las pantallas.
+- **D4A-13. Navegación de retorno (PROPUESTO).** Todas las pantallas de gestión tienen un botón para volver al panel o a la lista anterior.
 
 ## 5. Modelo de datos (adiciones)
 
