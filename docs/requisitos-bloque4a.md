@@ -84,12 +84,14 @@ Los textos de los correos (asunto y cuerpo de cada decisión y del aviso de desb
 
 ## 7. Trazabilidad
 
-| Requisito | Vista | Servicio / archivo |
-|---|---|---|
-| RF5.5 (lista y detalle) | gestion-solicitudes, detalle-solicitud | gestion-solicitudes.service |
-| RF5.5 (decisión) | detalle-solicitud (formulario de decisión) | gestion-solicitudes.service |
-| RF3.4, RF3.5 | detalle-solicitud (resultado al aprobar) | gestion-solicitudes.service, credenciales.service, academusoft.service |
-| RF4.1, RF4.2, RF4.3 | (sin vista; correo simulado) | correo.service |
-| RF5.1 | panel-administrativo, acceso denegado | middlewares por rol, servicios |
-| RN-04 (desbloqueo) | cuentas-bloqueadas | cuentas.service |
-| RF5.3 | (se consulta en CU_011, 4B) | bitacora.service |
+| Requisito | Ruta | Vista | Controlador / servicio |
+|---|---|---|---|
+| RF5.5 (lista y filtro) | `GET /gestion-solicitudes?estado=` | `gestion-solicitudes.ejs` | `gestion-solicitudes.controller.js`, `gestion-solicitudes.service.js` |
+| RF5.5 (detalle) | `GET /gestion-solicitudes/:radicado` | `detalle-solicitud.ejs` | `gestion-solicitudes.controller.js`, `gestion-solicitudes.service.js` |
+| RF5.5 (decisión) | `POST /gestion-solicitudes/:radicado/decision` | `detalle-solicitud.ejs`, `resultado-gestion.ejs` | `gestion-solicitudes.controller.js`, `gestion-solicitudes.service.js` |
+| RF3.4, RF3.5 | `GET /gestion-solicitudes/:radicado/resultado` | `resultado-gestion.ejs` | `gestion-solicitudes.controller.js`, `gestion-solicitudes.service.js`, `credenciales.service.js` |
+| RF4.1, RF4.2, RF4.3 | Correo simulado tras la decisión | — | `gestion-solicitudes.service.js`, `correo.service.js` |
+| RF5.1 | `GET /panel-administrativo`, rutas de gestión | `panel-administrativo.ejs`, `acceso-denegado.ejs` | `sesion.middleware.js`, `auth.controller.js` |
+| RN-04 (desbloqueo) | `GET /cuentas-bloqueadas`, `POST /cuentas-bloqueadas/desbloquear` | `cuentas-bloqueadas.ejs` | `cuentas.controller.js`, `cuentas.service.js` |
+| D4A-10 (espera 4B y 4C) | `GET /espera-bloque/4B`, `GET /espera-bloque/4C` | `espera-bloque.ejs` | `gestion-solicitudes.controller.js` |
+| RF5.3 | Registro de decisiones y desbloqueos; consulta en CU_011 (4B) | — | servicios del Bloque 4A, `bitacora.service.js` |

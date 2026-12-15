@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1F4E8C">
+    <title><%= mensajes.TITULO_ESPERA_BLOQUE %> | AccessSoft UNPA</title>
+    <link rel="stylesheet" href="/css/estilos.css">
+  </head>
+  <body>
+    <%- include('../partials/encabezado') %>
+
+    <main class="contenedor contenido">
+      <section class="panel panel--pendiente" aria-labelledby="titulo-espera-bloque">
+        <h1 id="titulo-espera-bloque"><%= mensajes.TITULO_ESPERA_BLOQUE %></h1>
+        <%- include('../partials/alerta', {
+          tipo: 'informacion',
+          mensaje
+        }) %>
+        <div class="acciones">
+          <a class="boton" href="/panel-administrativo"><%= mensajes.BOTON_VOLVER_PANEL %></a>
+        </div>
+      </section>
+    </main>
+
+    <%- include('../partials/pie') %>
+  </body>
+</html>

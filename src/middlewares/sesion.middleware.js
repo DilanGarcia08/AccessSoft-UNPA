@@ -2,6 +2,18 @@ const reglas = require('../config/reglas');
 const mensajes = require('../config/mensajes');
 const bitacora = require('../services/bitacora.service');
 
+// RF5.1 y D4A-1: presenta una respuesta 403 a sesiones con un rol no autorizado.
+function mostrarAccesoDenegado(req, res) {
+  const rol = req.session.usuario?.rol;
+  return res.status(403).render('pages/acceso-denegado', {
+    mensajes,
+    rutaPanel:
+      rol === 'administrador' || rol === 'personal'
+        ? '/panel-administrativo'
+        : '/panel',
+  });
+}
+
 // D11 y RF2.6: vence sesiones inactivas y actualiza la última actividad.
 function controlarActividad(req, res, next) {
   const usuario = req.session.usuario;
@@ -73,7 +85,7 @@ function bloqueaSiDebeCambiar(req, res, next) {
   next();
 }
 
-// RF2.6 y CU_004: evita mostrar páginas públicas a usuarios con sesión activa.
+// D14 y D4A-11: dirige cada sesión activa a su panel o al cambio obligatorio.
 function redirigirSiHaySesion(req, res, next) {
   const usuario = req.session.usuario;
   if (!usuario) {
@@ -85,6 +97,10 @@ function redirigirSiHaySesion(req, res, next) {
   }
 
   if (usuario.rol === 'administrador') {
+    return res.redirect('/panel-administrativo');
+  }
+
+  if (usuario.rol === 'personal') {
     return res.redirect('/panel-administrativo');
   }
 
@@ -104,25 +120,49 @@ function requiereSesion(req, res, next) {
   next();
 }
 
-// D1 y RF2.3: restringe las rutas al rol indicado.
+// RF5.1 y D4A-1: restringe las rutas al rol indicado y deniega con respuesta 403.
 function requiereRol(rol) {
   return function verificarRol(req, res, next) {
-    if (req.session.usuario?.rol !== rol) {
-      const destino =
-        req.session.usuario?.rol === 'administrador'
-          ? '/panel-administrativo'
-          : '/panel';
-      return res.redirect(destino);
+    if (!req.session.usuario) {
+      return res.redirect('/iniciar-sesion');
+    }
+
+    if (req.session.usuario.rol !== rol) {
+      return mostrarAccesoDenegado(req, res);
     }
 
     next();
   };
 }
 
+// RF5.1 y D4A-1: permite la gestión solo a personal y administradores.
+function requierePersonal(req, res, next) {
+  if (!req.session.usuario) {
+    return res.redirect('/iniciar-sesion');
+  }
+
+  if (!['personal', 'administrador'].includes(req.session.usuario.rol)) {
+    return mostrarAccesoDenegado(req, res);
+  }
+
+  next();
+}
+
+// D4A-11: conserva el acceso de administradores y personal a su panel propio.
+function redirigirRolesAdministrativos(req, res, next) {
+  if (['personal', 'administrador'].includes(req.session.usuario?.rol)) {
+    return res.redirect('/panel-administrativo');
+  }
+
+  next();
+}
+
 module.exports = {
   controlarActividad,
   requiereSesion,
   requiereRol,
+  requierePersonal,
+  redirigirRolesAdministrativos,
   bloqueaSiDebeCambiar,
   redirigirSiHaySesion,
 };

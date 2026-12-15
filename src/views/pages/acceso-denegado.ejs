@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1F4E8C">
+    <title><%= mensajes.TITULO_ACCESO_DENEGADO %> | AccessSoft UNPA</title>
+    <link rel="stylesheet" href="/css/estilos.css">
+  </head>
+  <body>
+    <%- include('../partials/encabezado') %>
+
+    <main class="contenedor contenido">
+      <section class="panel panel--pendiente" aria-labelledby="titulo-acceso-denegado">
+        <h1 id="titulo-acceso-denegado"><%= mensajes.TITULO_ACCESO_DENEGADO %></h1>
+        <%- include('../partials/alerta', {
+          tipo: 'error',
+          mensaje: mensajes.ACCESO_DENEGADO
+        }) %>
+        <div class="acciones">
+          <a class="boton" href="<%= rutaPanel %>"><%= mensajes.BOTON_VOLVER_PANEL %></a>
+        </div>
+      </section>
+    </main>
+
+    <%- include('../partials/pie') %>
+  </body>
+</html>

@@ -412,13 +412,13 @@ test('el administrador va a su panel y un estudiante no puede entrar allí', asy
   assert.equal(loginAdmin.headers.get('location'), '/panel-administrativo');
   const panelAdmin = await clienteAdmin('/panel-administrativo');
   assert.equal(panelAdmin.status, 200);
-  assert.match(await panelAdmin.text(), /Esta pantalla se conecta en el Bloque 4/);
+  assert.match(await panelAdmin.text(), /Gestionar solicitudes/);
 
   const clienteEstudiante = crearCliente();
   await enviarLogin(clienteEstudiante, 'estudiante', 'Correcta#2026');
   const rechazo = await clienteEstudiante('/panel-administrativo');
-  assert.equal(rechazo.status, 302);
-  assert.equal(rechazo.headers.get('location'), '/panel');
+  assert.equal(rechazo.status, 403);
+  assert.match(await rechazo.text(), new RegExp(mensajes.ACCESO_DENEGADO));
 });
 
 test('la inactividad registra la expiración y prepara el aviso en una sesión nueva', () => {

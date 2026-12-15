@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1F4E8C">
+    <title><%= mensajes.TITULO_DETALLE_SOLICITUD %> | AccessSoft UNPA</title>
+    <link rel="stylesheet" href="/css/estilos.css">
+  </head>
+  <body>
+    <%- include('../partials/encabezado') %>
+
+    <main class="contenedor contenido">
+      <section class="panel" aria-labelledby="titulo-detalle">
+        <h1 id="titulo-detalle"><%= mensajes.TITULO_DETALLE_SOLICITUD %></h1>
+        <% if (alerta) { %>
+          <%- include('../partials/alerta', {
+            tipo: alerta.tipo,
+            mensaje: alerta.mensaje,
+            id: 'alerta-decision'
+          }) %>
+        <% } %>
+
+        <% if (!solicitud) { %>
+          <div class="acciones">
+            <a class="boton" href="/gestion-solicitudes"><%= mensajes.BOTON_VOLVER_LISTA_GESTION %></a>
+          </div>
+        <% } else { %>
+          <dl class="resumen">
+            <div class="resumen__fila">
+              <dt><%= mensajes.LABEL_RADICADO %></dt>
+              <dd><%= solicitud.radicado %></dd>
+            </div>
+            <div class="resumen__fila">
+              <dt><%= mensajes.LABEL_FECHA_SOLICITUD %></dt>
+              <dd><time datetime="<%= solicitud.fecha %>"><%= solicitud.fechaTexto %></time></dd>
+            </div>
+            <div class="resumen__fila">
+              <dt><%= mensajes.LABEL_ESTADO_SOLICITUD %></dt>
+              <dd><span class="estado estado--texto"><%= solicitud.estado %></span></dd>
+            </div>
+            <div class="resumen__fila">
+              <dt><%= mensajes.LABEL_ASPIRANTE %></dt>
+              <dd><%= solicitud.aspirante.nombre %></dd>
+            </div>
+            <div class="resumen__fila">
+              <dt><%= mensajes.LABEL_NUMERO_DOCUMENTO %></dt>
+              <dd><%= solicitud.aspirante.documento %></dd>
+            </div>
+            <div class="resumen__fila">
+              <dt><%= mensajes.LABEL_CORREO %></dt>
+              <dd><%= solicitud.aspirante.correo %></dd>
+            </div>
+            <div class="resumen__fila">
+              <dt><%= mensajes.LABEL_ESTADO_ADMISION %></dt>
+              <dd><%= solicitud.aspirante.estadoAdmision %></dd>
+            </div>
+            <div class="resumen__fila">
+              <dt><%= mensajes.LABEL_PUNTAJE %></dt>
+              <dd><%= solicitud.aspirante.puntaje %></dd>
+            </div>
+            <div class="resumen__fila">
+              <dt><%= mensajes.LABEL_PROGRAMA_INTERES %></dt>
+              <dd><%= solicitud.programaInteres %></dd>
+            </div>
+            <div class="resumen__fila">
+              <dt><%= mensajes.LABEL_OBSERVACIONES %></dt>
+              <dd><%= solicitud.observaciones || '—' %></dd>
+            </div>
+            <div class="resumen__fila">
+              <dt><%= mensajes.LABEL_DOCUMENTOS_ADJUNTOS %></dt>
+              <dd>
+                <% if (solicitud.documentos.length > 0) { %>
+                  <ul class="lista-documentos">
+                    <% solicitud.documentos.forEach((documento) => { %>
+                      <li><%= documento.tipo %>: <%= documento.nombreArchivo %> (<%= mensajes.LABEL_TAMANO %>: <%= documento.tamano %> <%= mensajes.UNIDAD_BYTES %>)</li>
+                    <% }) %>
+                  </ul>
+                <% } else { %>
+                  —
+                <% } %>
+              </dd>
+            </div>
+          </dl>
+
+          <section class="detalle-solicitud__historial" aria-labelledby="titulo-historial">
+            <h2 id="titulo-historial"><%= mensajes.LABEL_HISTORIAL_DECISIONES %></h2>
+            <% if (solicitud.historial.length > 0) { %>
+              <ol class="historial">
+                <% solicitud.historial.forEach((evento) => { %>
+                  <li class="historial__evento">
+                    <time datetime="<%= evento.fecha %>"><%= evento.fechaTexto %></time>
+                    <p><strong><%= mensajes.LABEL_ESTADO_SOLICITUD %>:</strong> <%= evento.estado %></p>
+                    <p><strong><%= mensajes.LABEL_OBSERVACIONES %>:</strong> <%= evento.observacion || '—' %></p>
+                    <p><strong><%= mensajes.LABEL_ACTOR %>:</strong> <%= evento.actor || '—' %></p>
+                  </li>
+                <% }) %>
+              </ol>
+            <% } else { %>
+              <p>—</p>
+            <% } %>
+          </section>
+
+          <% if (solicitud.estado === mensajes.ESTADO_EN_VALIDACION) { %>
+            <form
+              class="formulario formulario--una-columna formulario--decision"
+              action="/gestion-solicitudes/<%= encodeURIComponent(solicitud.radicado) %>/decision"
+              method="post"
+              novalidate
+            >
+              <fieldset
+                class="grupo-decision"
+                aria-describedby="ayuda-decision<%= estadoFormulario.alerta ? ' alerta-decision' : '' %>"
+              >
+                <legend><%= mensajes.LABEL_DECISION %></legend>
+                <% [
+                  ['aprobar', mensajes.DECISION_APROBAR],
+                  ['rechazar', mensajes.DECISION_RECHAZAR],
+                  ['pendiente', mensajes.DECISION_PENDIENTE]
+                ].forEach(([valor, texto]) => { %>
+                  <label class="opcion-radio">
+                    <input
+                      type="radio"
+                      name="decision"
+                      value="<%= valor %>"
+                      <%= estadoFormulario.decision === valor ? 'checked' : '' %>
+                      aria-invalid="<%= estadoFormulario.tipoError === 'decision_invalida' ? 'true' : 'false' %>"
+                      aria-describedby="ayuda-decision<%= estadoFormulario.alerta ? ' alerta-decision' : '' %>"
+                    >
+                    <span><%= texto %></span>
+                  </label>
+                <% }) %>
+                <p class="campo__ayuda" id="ayuda-decision"><%= mensajes.AYUDA_DECISION %></p>
+              </fieldset>
+
+              <div class="campo">
+                <label for="observaciones"><%= mensajes.LABEL_OBSERVACIONES %></label>
+                <textarea
+                  id="observaciones"
+                  name="observaciones"
+                  rows="4"
+                  maxlength="<%= reglas.MAX_OBSERVACIONES_CARACTERES %>"
+                  aria-invalid="<%= estadoFormulario.alerta === mensajes.OBSERVACION_OBLIGATORIA || estadoFormulario.alerta === mensajes.OBSERVACION_LARGA ? 'true' : 'false' %>"
+                  aria-describedby="ayuda-observaciones<%= estadoFormulario.alerta ? ' alerta-decision' : '' %>"
+                ><%= estadoFormulario.observaciones || '' -%></textarea>
+                <p class="campo__ayuda" id="ayuda-observaciones"><%= mensajes.AYUDA_OBSERVACIONES_DECISION %></p>
+              </div>
+
+              <div class="acciones formulario__acciones">
+                <button class="boton" type="submit"><%= mensajes.BOTON_REGISTRAR_DECISION %></button>
+                <a class="boton boton--secundario" href="/gestion-solicitudes"><%= mensajes.BOTON_CANCELAR_GESTION %></a>
+              </div>
+            </form>
+          <% } else if (!estadoFormulario.alerta) { %>
+            <%- include('../partials/alerta', {
+              tipo: 'informacion',
+              mensaje: mensajes.SOLICITUD_YA_GESTIONADA
+            }) %>
+          <% } %>
+
+          <div class="acciones">
+            <a class="boton boton--secundario" href="/gestion-solicitudes"><%= mensajes.BOTON_VOLVER_LISTA_GESTION %></a>
+          </div>
+        <% } %>
+      </section>
+    </main>
+
+    <%- include('../partials/pie') %>
+  </body>
+</html>

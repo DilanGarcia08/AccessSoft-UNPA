@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1F4E8C">
+    <title><%= mensajes.TITULO_RESULTADO_GESTION %> | AccessSoft UNPA</title>
+    <link rel="stylesheet" href="/css/estilos.css">
+  </head>
+  <body>
+    <%- include('../partials/encabezado') %>
+
+    <main class="contenedor contenido">
+      <section class="panel panel--resultado" aria-labelledby="titulo-resultado-gestion">
+        <h1 id="titulo-resultado-gestion"><%= mensajes.TITULO_RESULTADO_GESTION %></h1>
+        <%- include('../partials/alerta', {
+          tipo: 'exito',
+          mensaje: alerta,
+          id: 'alerta-resultado-gestion'
+        }) %>
+        <% if (!resultado.correoEnviado) { %>
+          <%- include('../partials/alerta', {
+            tipo: 'advertencia',
+            mensaje: mensajes.CORREO_DECISION_FALLIDO
+          }) %>
+        <% } %>
+
+        <dl class="resumen">
+          <div class="resumen__fila">
+            <dt><%= mensajes.LABEL_RADICADO %></dt>
+            <dd><%= resultado.radicado %></dd>
+          </div>
+          <div class="resumen__fila">
+            <dt><%= mensajes.LABEL_ESTADO_SOLICITUD %></dt>
+            <dd><span class="estado estado--texto"><%= resultado.estado %></span></dd>
+          </div>
+        </dl>
+
+        <% if (resultado.estado === mensajes.ESTADO_APROBADA && resultado.passwordTemporal) { %>
+          <section class="resumen__password-demo" aria-labelledby="titulo-credenciales-demo">
+            <h2 id="titulo-credenciales-demo"><%= mensajes.LABEL_SOLO_PROTO %></h2>
+            <dl>
+              <div class="resumen__fila">
+                <dt><%= mensajes.LABEL_USUARIO %></dt>
+                <dd><%= resultado.usuario %></dd>
+              </div>
+              <div class="resumen__fila">
+                <dt><%= mensajes.LABEL_PASSWORD_TEMPORAL %></dt>
+                <dd><code class="resumen__password-valor"><%= resultado.passwordTemporal %></code></dd>
+              </div>
+            </dl>
+            <p class="resumen__password-nota"><%= mensajes.NOTA_CREDENCIALES_GESTION_DEMO %></p>
+          </section>
+        <% } %>
+
+        <div class="acciones">
+          <a class="boton" href="/gestion-solicitudes"><%= mensajes.BOTON_VOLVER_BANDEJA %></a>
+          <a class="boton boton--secundario" href="/gestion-solicitudes/<%= encodeURIComponent(resultado.radicado) %>"><%= mensajes.BOTON_VER_DETALLE %></a>
+        </div>
+      </section>
+    </main>
+
+    <%- include('../partials/pie') %>
+  </body>
+</html>

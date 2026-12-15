@@ -3,6 +3,8 @@ const authController = require('../controllers/auth.controller');
 const {
   requiereSesion,
   requiereRol,
+  requierePersonal,
+  redirigirRolesAdministrativos,
   redirigirSiHaySesion,
 } = require('../middlewares/sesion.middleware');
 
@@ -27,17 +29,18 @@ router.post(
   authController.procesarCambioPassword
 );
 
-// CU_002 y D1: separa los paneles según el rol autenticado.
+// CU_002, D1 y D4A-11: dirige cada rol al panel que le corresponde.
 router.get(
   '/panel',
   requiereSesion,
+  redirigirRolesAdministrativos,
   requiereRol('estudiante'),
   authController.mostrarPanel
 );
 router.get(
   '/panel-administrativo',
   requiereSesion,
-  requiereRol('administrador'),
+  requierePersonal,
   authController.mostrarPanelAdministrativo
 );
 

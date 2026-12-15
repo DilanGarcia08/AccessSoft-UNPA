@@ -10,10 +10,57 @@
   <body>
     <%- include('../partials/encabezado') %>
 
-    <main class="contenedor contenido contenido--pendiente">
-      <section class="panel panel--pendiente" aria-labelledby="titulo-panel-admin">
+    <main class="contenedor contenido">
+      <section class="bienvenida" aria-labelledby="titulo-panel-admin">
         <h1 id="titulo-panel-admin"><%= mensajes.TITULO_PANEL_ADMINISTRATIVO %></h1>
-        <p><%= mensaje %></p>
+        <p class="bienvenida__texto"><%= mensajes.bienvenidaUsuario(usuario.usuario) %></p>
+        <p class="bienvenida__texto"><%= mensajes.AYUDA_PANEL %></p>
+      </section>
+
+      <section class="opciones" aria-label="<%= mensajes.AYUDA_PANEL %>">
+        <article class="tarjeta">
+          <div class="tarjeta__icono" aria-hidden="true">01</div>
+          <h2><%= mensajes.TARJETA_GESTION_SOLICITUDES %></h2>
+          <p><%= mensajes.TEXTO_GESTION_SOLICITUDES %></p>
+          <a class="boton" href="/gestion-solicitudes"><%= mensajes.TARJETA_GESTION_SOLICITUDES %></a>
+        </article>
+
+        <% if (usuario.rol === 'administrador') { %>
+          <article class="tarjeta">
+            <div class="tarjeta__icono" aria-hidden="true">02</div>
+            <h2><%= mensajes.TARJETA_CUENTAS_BLOQUEADAS %></h2>
+            <p><%= mensajes.TEXTO_CUENTAS_BLOQUEADAS %></p>
+            <a class="boton" href="/cuentas-bloqueadas"><%= mensajes.TARJETA_CUENTAS_BLOQUEADAS %></a>
+          </article>
+        <% } %>
+
+        <article class="tarjeta">
+          <div class="tarjeta__icono" aria-hidden="true">03</div>
+          <h2><%= mensajes.TARJETA_AUDITORIA %></h2>
+          <p><%= mensajes.TEXTO_FUNCIONALIDAD_PENDIENTE %></p>
+          <a class="boton boton--secundario" href="/espera-bloque/4B"><%= mensajes.TARJETA_AUDITORIA %></a>
+        </article>
+
+        <article class="tarjeta">
+          <div class="tarjeta__icono" aria-hidden="true">04</div>
+          <h2><%= mensajes.TARJETA_CONSULTA_MASIVA %></h2>
+          <p><%= mensajes.TEXTO_FUNCIONALIDAD_PENDIENTE %></p>
+          <a class="boton boton--secundario" href="/espera-bloque/4B"><%= mensajes.TARJETA_CONSULTA_MASIVA %></a>
+        </article>
+
+        <article class="tarjeta">
+          <div class="tarjeta__icono" aria-hidden="true">05</div>
+          <h2><%= mensajes.TARJETA_PARAMETROS %></h2>
+          <p><%= mensajes.TEXTO_FUNCIONALIDAD_PENDIENTE %></p>
+          <a class="boton boton--secundario" href="/espera-bloque/4C"><%= mensajes.TARJETA_PARAMETROS %></a>
+        </article>
+
+        <article class="tarjeta">
+          <div class="tarjeta__icono" aria-hidden="true">06</div>
+          <h2><%= mensajes.TARJETA_REPORTES %></h2>
+          <p><%= mensajes.TEXTO_FUNCIONALIDAD_PENDIENTE %></p>
+          <a class="boton boton--secundario" href="/espera-bloque/4C"><%= mensajes.TARJETA_REPORTES %></a>
+        </article>
       </section>
     </main>
 

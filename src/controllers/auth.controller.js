@@ -102,7 +102,7 @@ function procesarInicioSesion(req, res, next) {
 
     const destino = resultado.debeCambiarPassword
       ? '/cambiar-password'
-      : resultado.usuario.rol === 'administrador'
+      : ['administrador', 'personal'].includes(resultado.usuario.rol)
         ? '/panel-administrativo'
         : '/panel';
 
@@ -142,16 +142,24 @@ function mostrarCuentaBloqueada(req, res) {
   });
 }
 
-// RN-03: muestra el formulario o el resultado único de cambio de contraseña.
+// RN-03 y D4A-11: muestra el cambio obligatorio y dirige al panel según el rol.
 function mostrarCambioPassword(req, res) {
   if (req.session.passwordActualizada) {
     delete req.session.passwordActualizada;
-    return res.render('pages/password-actualizada', { mensajes });
+    const rutaPanel =
+      req.session.usuario.rol === 'administrador' ||
+      req.session.usuario.rol === 'personal'
+        ? '/panel-administrativo'
+        : '/panel';
+    return res.render('pages/password-actualizada', {
+      mensajes,
+      rutaPanel,
+    });
   }
 
   if (!req.session.debeCambiarPassword) {
     const destino =
-      req.session.usuario.rol === 'administrador'
+      ['administrador', 'personal'].includes(req.session.usuario.rol)
         ? '/panel-administrativo'
         : '/panel';
     return res.redirect(destino);
@@ -222,11 +230,11 @@ function mostrarPanel(req, res) {
   });
 }
 
-// D1: presenta el marcador del panel del administrador.
+// D4A-10: presenta las opciones administrativas disponibles para el rol.
 function mostrarPanelAdministrativo(req, res) {
   res.render('pages/panel-administrativo', {
     mensajes,
-    mensaje: mensajes.pendienteBloque(4),
+    usuario: req.session.usuario,
   });
 }
 

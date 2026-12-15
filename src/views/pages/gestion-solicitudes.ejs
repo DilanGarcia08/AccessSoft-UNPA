@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1F4E8C">
+    <title><%= mensajes.TITULO_GESTION_SOLICITUDES %> | AccessSoft UNPA</title>
+    <link rel="stylesheet" href="/css/estilos.css">
+  </head>
+  <body>
+    <%- include('../partials/encabezado') %>
+
+    <main class="contenedor contenido">
+      <section class="panel" aria-labelledby="titulo-gestion">
+        <h1 id="titulo-gestion"><%= mensajes.TITULO_GESTION_SOLICITUDES %></h1>
+
+        <form class="formulario formulario--filtro" action="/gestion-solicitudes" method="get">
+          <div class="campo">
+            <label for="estado"><%= mensajes.LABEL_FILTRO_ESTADO %></label>
+            <select id="estado" name="estado" aria-invalid="false" aria-describedby="ayuda-filtro">
+              <% estados.forEach((opcion) => { %>
+                <option value="<%= opcion %>" <%= estado === opcion ? 'selected' : '' %>><%= opcion %></option>
+              <% }) %>
+            </select>
+            <p class="campo__ayuda" id="ayuda-filtro"><%= mensajes.AYUDA_FILTRO_ESTADO %></p>
+          </div>
+          <div class="acciones">
+            <button class="boton" type="submit"><%= mensajes.BOTON_FILTRAR %></button>
+          </div>
+        </form>
+
+        <% if (solicitudes.length === 0) { %>
+          <%- include('../partials/alerta', {
+            tipo: 'informacion',
+            mensaje: mensajes.SIN_SOLICITUDES_GESTION
+          }) %>
+        <% } else { %>
+          <div class="tabla-contenedor" tabindex="0" aria-label="<%= mensajes.TITULO_GESTION_SOLICITUDES %>">
+            <table class="tabla">
+              <caption><%= mensajes.TITULO_GESTION_SOLICITUDES %></caption>
+              <thead>
+                <tr>
+                  <th scope="col"><%= mensajes.LABEL_RADICADO %></th>
+                  <th scope="col"><%= mensajes.LABEL_FECHA_SOLICITUD %></th>
+                  <th scope="col"><%= mensajes.LABEL_ASPIRANTE %></th>
+                  <th scope="col"><%= mensajes.LABEL_NUMERO_DOCUMENTO %></th>
+                  <th scope="col"><%= mensajes.LABEL_PROGRAMA_INTERES %></th>
+                  <th scope="col"><%= mensajes.LABEL_ESTADO_SOLICITUD %></th>
+                  <th scope="col"><%= mensajes.LABEL_ACCION %></th>
+                </tr>
+              </thead>
+              <tbody>
+                <% solicitudes.forEach((solicitud) => { %>
+                  <tr>
+                    <td><%= solicitud.radicado %></td>
+                    <td><time datetime="<%= solicitud.fecha %>"><%= solicitud.fechaTexto %></time></td>
+                    <td><%= solicitud.nombre %></td>
+                    <td><%= solicitud.documento %></td>
+                    <td><%= solicitud.programaInteres %></td>
+                    <td><span class="estado estado--texto"><%= solicitud.estado %></span></td>
+                    <td>
+                      <a class="boton boton--secundario boton--pequeno" href="/gestion-solicitudes/<%= encodeURIComponent(solicitud.radicado) %>">
+                        <%= mensajes.BOTON_REVISAR %>
+                      </a>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </section>
+    </main>
+
+    <%- include('../partials/pie') %>
+  </body>
+</html>
