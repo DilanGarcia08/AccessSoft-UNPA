@@ -19,6 +19,7 @@ const gestionSolicitudesRoutes = require('./src/routes/gestion-solicitudes.route
 const cuentasRoutes = require('./src/routes/cuentas.routes');
 const auditoriaRoutes = require('./src/routes/auditoria.routes');
 const consultaMasivaRoutes = require('./src/routes/consulta-masiva.routes');
+const parametrosRoutes = require('./src/routes/parametros.routes');
 
 const app = express();
 const sessionSecret = process.env.SESSION_SECRET;
@@ -56,6 +57,7 @@ app.use(gestionSolicitudesRoutes);
 app.use(cuentasRoutes);
 app.use(auditoriaRoutes);
 app.use(consultaMasivaRoutes);
+app.use(parametrosRoutes);
 app.use(solicitudRoutes);
 app.use(solicitudIngresoRoutes);
 app.use(consultaSolicitudRoutes);

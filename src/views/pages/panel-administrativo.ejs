@@ -50,12 +50,14 @@
           <a class="boton boton--secundario" href="/consulta-solicitudes"><%= mensajes.TARJETA_CONSULTA_MASIVA %></a>
         </article>
 
-        <article class="tarjeta">
-          <div class="tarjeta__icono" aria-hidden="true">05</div>
-          <h2><%= mensajes.TARJETA_PARAMETROS %></h2>
-          <p><%= mensajes.TEXTO_FUNCIONALIDAD_PENDIENTE %></p>
-          <a class="boton boton--secundario" href="/espera-bloque/4C"><%= mensajes.TARJETA_PARAMETROS %></a>
-        </article>
+        <% if (usuario.rol === 'administrador') { %>
+          <article class="tarjeta">
+            <div class="tarjeta__icono" aria-hidden="true">05</div>
+            <h2><%= mensajes.TARJETA_PARAMETROS %></h2>
+            <p><%= mensajes.TEXTO_PARAMETROS %></p>
+            <a class="boton boton--secundario" href="/parametros"><%= mensajes.TARJETA_PARAMETROS %></a>
+          </article>
+        <% } %>
 
         <article class="tarjeta">
           <div class="tarjeta__icono" aria-hidden="true">06</div>

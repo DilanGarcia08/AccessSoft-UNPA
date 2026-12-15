@@ -281,6 +281,17 @@ const mensajes = {
     `El valor debe estar entre ${min} y ${max}.`,
   CONFIRMAR_RESTABLECER:
     '¿Restablecer todos los parámetros a sus valores por defecto?',
+  TITULO_PARAMETROS: 'Configuración de parámetros',
+  TITULO_CONFIRMAR_RESTABLECER: 'Restablecer parámetros',
+  TEXTO_PARAMETROS: 'Administra los valores configurables del proceso.',
+  AVISO_APLICACION_PARAMETROS:
+    'Los cambios aplican a las operaciones nuevas.',
+  AYUDA_RANGO_PARAMETRO: (min, max, defecto, unidad) =>
+    `Rango permitido: ${min} a ${max} ${unidad}. Valor por defecto: ${defecto} ${unidad}.`,
+  BOTON_GUARDAR_PARAMETROS: 'Guardar cambios',
+  BOTON_RESTABLECER_PARAMETROS: 'Restablecer valores por defecto',
+  BOTON_CONFIRMAR_RESTABLECER: 'Sí, restablecer',
+  BOTON_VOLVER_PARAMETROS: 'Volver a parámetros',
   SIN_DATOS_REPORTE:
     'No hay solicitudes para generar el reporte con los criterios indicados.',
   REPORTE_TIPO_INVALIDO: 'Selecciona un tipo de reporte válido.',

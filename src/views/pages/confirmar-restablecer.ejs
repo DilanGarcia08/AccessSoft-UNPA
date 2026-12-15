@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1F4E8C">
+    <title><%= mensajes.TITULO_CONFIRMAR_RESTABLECER %> | AccessSoft UNPA</title>
+    <link rel="stylesheet" href="/css/estilos.css">
+  </head>
+  <body>
+    <%- include('../partials/encabezado') %>
+    <div class="contenedor acciones-retroceso">
+      <%- include('../partials/volver', {
+        ruta: '/parametros',
+        texto: mensajes.BOTON_VOLVER_PARAMETROS
+      }) %>
+    </div>
+
+    <main class="contenedor contenido">
+      <section class="panel" aria-labelledby="titulo-confirmar-restablecer">
+        <h1 id="titulo-confirmar-restablecer"><%= mensajes.TITULO_CONFIRMAR_RESTABLECER %></h1>
+        <%- include('../partials/alerta', {
+          tipo: 'advertencia',
+          mensaje: mensajes.CONFIRMAR_RESTABLECER
+        }) %>
+        <div class="acciones">
+          <form action="/parametros/restablecer" method="post">
+            <button class="boton" type="submit"><%= mensajes.BOTON_CONFIRMAR_RESTABLECER %></button>
+          </form>
+          <a class="boton boton--secundario" href="/parametros"><%= mensajes.BOTON_CANCELAR %></a>
+        </div>
+      </section>
+    </main>
+
+    <%- include('../partials/pie') %>
+  </body>
+</html>

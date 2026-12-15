@@ -607,6 +607,7 @@ test('el panel enlaza a CU_011 solo para administrador y a CU_008 para ambos rol
     '/consulta-solicitudes'
   );
   assert.doesNotMatch(htmlPersonal, new RegExp(mensajes.TARJETA_AUDITORIA));
+  assert.doesNotMatch(htmlPersonal, new RegExp(mensajes.TARJETA_PARAMETROS));
 
   const clienteAdmin = crearCliente();
   await iniciarSesion(clienteAdmin, 'admin', 'Admin#2026a');
@@ -619,5 +620,9 @@ test('el panel enlaza a CU_011 solo para administrador y a CU_008 para ambos rol
   assert.equal(
     extraerHrefPorTexto(htmlAdmin, mensajes.TARJETA_CONSULTA_MASIVA),
     '/consulta-solicitudes'
+  );
+  assert.equal(
+    extraerHrefPorTexto(htmlAdmin, mensajes.TARJETA_PARAMETROS),
+    '/parametros'
   );
 });

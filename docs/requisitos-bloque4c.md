@@ -114,10 +114,11 @@ Los mensajes de login, bloqueo, vigencia y recuperación que hoy tienen el núme
 
 ## 9. Trazabilidad
 
-| Requisito | Vista | Servicio / archivo |
-|---|---|---|
-| CU_009 / RF5.2 | parametros | parametros.service, reglas.js (defaults y rangos) |
-| CU_009 curso alterno (valor inválido) | parametros (errores por campo) | parametros.service |
+| Requisito | Ruta | Vista | Controlador / servicio / archivo |
+|---|---|---|---|
+| CU_009 / RF5.2 | `GET /parametros`, `POST /parametros` | `pages/parametros.ejs`, `partials/volver.ejs`, `partials/alerta.ejs` | `routes/parametros.routes.js`, `controllers/parametros.controller.js`, `services/parametros.service.js`, `config/reglas.js`, `config/mensajes.js` |
+| CU_009 curso alterno (valor inválido, todo o nada) | `POST /parametros` | `pages/parametros.ejs` (errores por campo) | `controllers/parametros.controller.js`, `services/parametros.service.js` |
+| CU_009 restablecer valores (D4C-6) | `GET /parametros/restablecer`, `POST /parametros/restablecer` | `pages/confirmar-restablecer.ejs`, `pages/parametros.ejs` | `routes/parametros.routes.js`, `controllers/parametros.controller.js`, `services/parametros.service.js` |
 | RN-03 (vigencia) | (sin vista) | credenciales.service y flujos de CU_001, CU_005 y CU_007 vía parametros.service |
 | RN-04 (intentos, bloqueo, bloqueos por día) | (sin vista) | auth.service vía parametros.service |
 | RF2.6 (sesión) | (sin vista) | middleware de sesión vía parametros.service |

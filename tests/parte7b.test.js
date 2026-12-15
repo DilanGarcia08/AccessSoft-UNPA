@@ -226,6 +226,7 @@ test('personal y administrador ven tarjetas según su rol y el personal llega a 
   assert.equal(panelPersonal.status, 200);
   assert.match(htmlPersonal, /Gestionar solicitudes/);
   assert.doesNotMatch(htmlPersonal, /Cuentas bloqueadas/);
+  assert.doesNotMatch(htmlPersonal, new RegExp(mensajes.TARJETA_PARAMETROS));
   assert.equal(
     (await clientePersonal('/panel')).headers.get('location'),
     '/panel-administrativo'
@@ -243,6 +244,10 @@ test('personal y administrador ven tarjetas según su rol y el personal llega a 
   const panelAdmin = await clienteAdmin('/panel-administrativo');
   const htmlAdmin = await panelAdmin.text();
   assert.match(htmlAdmin, /Cuentas bloqueadas/);
+  assert.equal(
+    extraerHrefPorTexto(htmlAdmin, mensajes.TARJETA_PARAMETROS),
+    '/parametros'
+  );
   assert.equal(
     extraerHrefPorTexto(htmlAdmin, mensajes.TARJETA_AUDITORIA),
     '/auditoria'

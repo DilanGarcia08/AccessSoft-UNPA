@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1F4E8C">
+    <title><%= mensajes.TITULO_PARAMETROS %> | AccessSoft UNPA</title>
+    <link rel="stylesheet" href="/css/estilos.css">
+  </head>
+  <body>
+    <%- include('../partials/encabezado') %>
+    <div class="contenedor acciones-retroceso">
+      <%- include('../partials/volver', {
+        ruta: '/panel-administrativo',
+        texto: mensajes.BOTON_VOLVER_PANEL_ADMIN
+      }) %>
+    </div>
+
+    <main class="contenedor contenido">
+      <section class="panel panel--formulario" aria-labelledby="titulo-parametros">
+        <h1 id="titulo-parametros"><%= mensajes.TITULO_PARAMETROS %></h1>
+        <% if (alerta) { %>
+          <%- include('../partials/alerta', {
+            tipo: alerta.tipo,
+            mensaje: alerta.mensaje,
+            id: 'alerta-parametros'
+          }) %>
+        <% } %>
+        <%- include('../partials/alerta', {
+          tipo: 'informacion',
+          mensaje: mensajes.AVISO_APLICACION_PARAMETROS
+        }) %>
+
+        <form class="formulario formulario--una-columna" action="/parametros" method="post">
+          <% definiciones.forEach((definicion) => { %>
+            <% const error = errores[definicion.clave]; %>
+            <div class="campo">
+              <label for="<%= definicion.clave %>"><%= definicion.etiqueta %> (<%= definicion.unidad %>)</label>
+              <input
+                id="<%= definicion.clave %>"
+                name="<%= definicion.clave %>"
+                type="text"
+                inputmode="numeric"
+                autocomplete="off"
+                value="<%= valores[definicion.clave] %>"
+                aria-invalid="<%= error ? 'true' : 'false' %>"
+                aria-describedby="ayuda-<%= definicion.clave %><%= error ? ` error-${definicion.clave}` : '' %>"
+              >
+              <p class="campo__ayuda" id="ayuda-<%= definicion.clave %>"><%= mensajes.AYUDA_RANGO_PARAMETRO(
+                definicion.min,
+                definicion.max,
+                definicion.defecto,
+                definicion.unidad
+              ) %></p>
+              <% if (error) { %>
+                <p class="campo__error" id="error-<%= definicion.clave %>" role="alert"><%= error === 'rango'
+                  ? mensajes.PARAMETRO_RANGO(definicion.min, definicion.max)
+                  : mensajes.PARAMETRO_ENTERO %></p>
+              <% } %>
+            </div>
+          <% }) %>
+
+          <div class="acciones formulario__acciones">
+            <button class="boton" type="submit"><%= mensajes.BOTON_GUARDAR_PARAMETROS %></button>
+            <a class="boton boton--secundario" href="/parametros/restablecer"><%= mensajes.BOTON_RESTABLECER_PARAMETROS %></a>
+            <a class="boton boton--secundario" href="/panel-administrativo"><%= mensajes.BOTON_CANCELAR %></a>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <%- include('../partials/pie') %>
+  </body>
+</html>
