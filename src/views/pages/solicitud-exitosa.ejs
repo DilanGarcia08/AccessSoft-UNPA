@@ -42,7 +42,7 @@
           <% } %>
         </dl>
 
-        <p class="aviso-vigencia"><%= mensajes.vigenciaTemporal(fechaVencimiento) %></p>
+        <p class="aviso-vigencia"><%= mensajes.vigenciaTemporal(fechaVencimiento, vigenciaTemporalHoras) %></p>
         <div class="acciones">
           <a class="boton" href="/iniciar-sesion"><%= mensajes.BOTON_INICIAR_SESION %></a>
           <a class="boton boton--secundario" href="/"><%= mensajes.BOTON_VOLVER_INICIO %></a>

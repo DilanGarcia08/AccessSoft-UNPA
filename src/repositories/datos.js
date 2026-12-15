@@ -27,6 +27,13 @@ function validarDatos(datos) {
   ) {
     throw new TypeError('El archivo de datos debe contener todas las colecciones JSON requeridas.');
   }
+  if (
+    !datos.parametros ||
+    typeof datos.parametros !== 'object' ||
+    Array.isArray(datos.parametros)
+  ) {
+    throw new TypeError('La sección de parámetros debe ser un objeto JSON.');
+  }
 }
 
 // RF5.3: lee el archivo JSON local y propaga explícitamente errores de lectura o formato.
@@ -52,12 +59,26 @@ function leerDatos() {
   if (!Array.isArray(datos.recuperaciones)) {
     datos.recuperaciones = [];
   }
+  if (
+    !datos.parametros ||
+    typeof datos.parametros !== 'object' ||
+    Array.isArray(datos.parametros)
+  ) {
+    datos.parametros = {};
+  }
   validarDatos(datos);
   return datos;
 }
 
 // RF5.3: cada cambio persiste el archivo JSON completo.
 function guardarDatos(datos) {
+  if (
+    !datos.parametros ||
+    typeof datos.parametros !== 'object' ||
+    Array.isArray(datos.parametros)
+  ) {
+    datos.parametros = {};
+  }
   validarDatos(datos);
   fs.mkdirSync(path.dirname(rutaDatos), { recursive: true });
   fs.writeFileSync(rutaDatos, `${JSON.stringify(datos, null, 2)}\n`, 'utf8');
@@ -65,14 +86,19 @@ function guardarDatos(datos) {
 
 // RF5.3: inicializa las colecciones desde los datos suministrados por db/init.js.
 function inicializarDatos(datos) {
-  guardarDatos(
-    Object.fromEntries(
-      SECCIONES.map((seccion) => [
-        seccion,
-        Array.isArray(datos?.[seccion]) ? datos[seccion] : [],
-      ])
-    )
+  const inicializados = Object.fromEntries(
+    SECCIONES.map((seccion) => [
+      seccion,
+      Array.isArray(datos?.[seccion]) ? datos[seccion] : [],
+    ])
   );
+  inicializados.parametros =
+    datos?.parametros &&
+    typeof datos.parametros === 'object' &&
+    !Array.isArray(datos.parametros)
+      ? structuredClone(datos.parametros)
+      : {};
+  guardarDatos(inicializados);
 }
 
 // RF5.3: entrega una copia del estado para inspecciones de lectura sin exponer mutaciones.
@@ -512,6 +538,26 @@ function listarBitacora() {
   return leerDatos().bitacora.map((registro) => structuredClone(registro));
 }
 
+// D4C-8, RF5.2: devuelve una copia de la configuración persistida.
+function leerParametros() {
+  return structuredClone(leerDatos().parametros);
+}
+
+// D4C-8, RF5.2: reemplaza únicamente la sección de parámetros.
+function guardarParametros(parametros) {
+  if (
+    !parametros ||
+    typeof parametros !== 'object' ||
+    Array.isArray(parametros)
+  ) {
+    throw new TypeError('Los parámetros deben recibirse como un objeto.');
+  }
+  const datos = leerDatos();
+  datos.parametros = structuredClone(parametros);
+  guardarDatos(datos);
+  return structuredClone(datos.parametros);
+}
+
 module.exports = {
   inicializarDatos,
   obtenerDatos,
@@ -541,4 +587,6 @@ module.exports = {
   invalidarRecuperaciones,
   agregarBitacora,
   listarBitacora,
+  leerParametros,
+  guardarParametros,
 };

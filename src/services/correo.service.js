@@ -1,6 +1,7 @@
 const datos = require('../repositories/datos');
 const mensajes = require('../config/mensajes');
 const bitacora = require('./bitacora.service');
+const parametrosService = require('./parametros.service');
 
 // RF4.2 y RF4.3: simula el envío y registra explícitamente los fallos.
 function enviar(destinatario, asunto, cuerpo) {
@@ -39,7 +40,12 @@ function enviarCredenciales(estudiante, usuario, passwordTemporal, venceEn) {
   return enviar(
     estudiante.correo,
     mensajes.ASUNTO_CREDENCIALES,
-    mensajes.cuerpoCredenciales(usuario, passwordTemporal, venceEn)
+    mensajes.cuerpoCredenciales(
+      usuario,
+      passwordTemporal,
+      venceEn,
+      parametrosService.obtenerParametro('vigenciaTemporalHoras')
+    )
   );
 }
 

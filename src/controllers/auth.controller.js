@@ -3,6 +3,7 @@ const mensajes = require('../config/mensajes');
 const authService = require('../services/auth.service');
 const passwordService = require('../services/password.service');
 const bitacora = require('../services/bitacora.service');
+const parametrosService = require('../services/parametros.service');
 
 // RF2.3: muestra el formulario y consume una sola vez el resultado PRG.
 function mostrarInicioSesion(req, res) {
@@ -42,12 +43,18 @@ function procesarInicioSesion(req, res, next) {
   }
 
   if (resultado.tipo === 'credenciales') {
+    const maxIntentos = parametrosService.obtenerParametro(
+      'maxIntentosFallidos'
+    );
     req.session.intentoLogin = resultado.intento;
     req.session.estadoLogin = {
       tipo: 'error',
-      alerta: mensajes.credencialesIncorrectas(resultado.intento),
+      alerta: mensajes.credencialesIncorrectas(
+        resultado.intento,
+        maxIntentos
+      ),
       advertencia:
-        resultado.intento === reglas.MAX_INTENTOS_FALLIDOS - 1
+        resultado.intento === maxIntentos - 1
           ? mensajes.AVISO_ULTIMO_INTENTO
           : null,
       usuario,
@@ -124,6 +131,9 @@ function mostrarCuentaBloqueada(req, res) {
 
   delete req.session.bloqueoLogin;
   const manual = bloqueo.tipo === 'bloqueo_admin';
+  const maxIntentos = parametrosService.obtenerParametro('maxIntentosFallidos');
+  const bloqueoMinutos = parametrosService.obtenerParametro('bloqueoMinutos');
+  const maxBloqueos = parametrosService.obtenerParametro('maxBloqueosPorDia');
   const horaDesbloqueo = bloqueo.hasta
     ? new Intl.DateTimeFormat('es-CO', {
         hour: '2-digit',
@@ -135,9 +145,11 @@ function mostrarCuentaBloqueada(req, res) {
 
   return res.render('pages/cuenta-bloqueada', {
     mensajes,
-    alerta: manual ? mensajes.BLOQUEO_ADMINISTRADOR : mensajes.BLOQUEO,
+    alerta: manual
+      ? mensajes.BLOQUEO_ADMINISTRADOR
+      : mensajes.BLOQUEO(maxIntentos, bloqueoMinutos),
     horaDesbloqueo,
-    notaBloqueos: mensajes.NOTA_BLOQUEOS_DIA,
+    notaBloqueos: mensajes.NOTA_BLOQUEOS_DIA(maxBloqueos),
     recuperacionDisponible: !manual,
   });
 }

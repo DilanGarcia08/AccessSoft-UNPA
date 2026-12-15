@@ -6,6 +6,7 @@ const bitacora = require('./bitacora.service');
 const correo = require('./correo.service');
 const credenciales = require('./credenciales.service');
 const passwordService = require('./password.service');
+const parametrosService = require('./parametros.service');
 
 // D28 y RF2.4: convierte el token de un solo uso en el hash almacenado.
 function hashearToken(token) {
@@ -50,11 +51,14 @@ function solicitarRecuperacion(identificador, ahora = new Date()) {
     return { ok: false, tipo: 'no_existe' };
   }
 
+  const vigenciaMinutos = parametrosService.obtenerParametro(
+    'tokenRecuperacionMinutos'
+  );
   datos.invalidarRecuperaciones(cuenta.usuario.usuario);
   const token = crypto.randomBytes(32).toString('hex');
   const enlace = `/restablecer-contrasena/${token}`;
   const venceEn = new Date(
-    ahora.getTime() + reglas.TOKEN_RECUPERACION_MINUTOS * 60 * 1000
+    ahora.getTime() + vigenciaMinutos * 60 * 1000
   ).toISOString();
   datos.guardarRecuperacion({
     usuario: cuenta.usuario.usuario,
@@ -67,7 +71,7 @@ function solicitarRecuperacion(identificador, ahora = new Date()) {
   const envio = correo.enviar(
     cuenta.estudiante.correo,
     mensajes.ASUNTO_RECUPERACION,
-    `${mensajes.RECUPERACION_ENVIADA}\n${enlace}`
+    `${mensajes.RECUPERACION_ENVIADA(vigenciaMinutos)}\n${enlace}`
   );
   bitacora.registrar(
     'RECUPERACION_SOLICITADA',

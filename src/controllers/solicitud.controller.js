@@ -1,6 +1,7 @@
 const mensajes = require('../config/mensajes');
 const academusoftService = require('../services/academusoft.service');
 const solicitudService = require('../services/solicitud.service');
+const parametrosService = require('../services/parametros.service');
 
 // RF1.1: prepara un formulario vacío para iniciar la solicitud.
 function mostrarFormulario(req, res) {
@@ -66,6 +67,9 @@ function mostrarResultado(req, res) {
       mensajes,
       resultado,
       fechaVencimiento,
+      vigenciaTemporalHoras: parametrosService.obtenerParametro(
+        'vigenciaTemporalHoras'
+      ),
     });
   }
 

@@ -1,6 +1,7 @@
 const crypto = require('node:crypto');
 const bcrypt = require('bcryptjs');
 const reglas = require('../config/reglas');
+const parametrosService = require('./parametros.service');
 
 // RN-02: normaliza nombres a los caracteres permitidos para el nombre de usuario.
 function normalizarNombre(valor) {
@@ -116,7 +117,11 @@ function generarPasswordTemporal() {
 
 // RN-03: calcula el vencimiento ISO según la vigencia configurada.
 function calcularVencimiento() {
-  const vigenciaMs = reglas.VIGENCIA_TEMPORAL_HORAS * 60 * 60 * 1000;
+  const vigenciaMs =
+    parametrosService.obtenerParametro('vigenciaTemporalHoras') *
+    60 *
+    60 *
+    1000;
   return new Date(Date.now() + vigenciaMs).toISOString();
 }
 

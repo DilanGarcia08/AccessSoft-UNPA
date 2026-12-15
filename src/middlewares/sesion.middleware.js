@@ -1,6 +1,19 @@
-const reglas = require('../config/reglas');
 const mensajes = require('../config/mensajes');
 const bitacora = require('../services/bitacora.service');
+const parametrosService = require('../services/parametros.service');
+
+// D4C-8: actualiza la duración de cookie justo antes de que express-session la envíe.
+function configurarDuracionCookie(req, res, next) {
+  const finalizar = res.end;
+  res.end = function finalizarRespuesta(...argumentos) {
+    if (req.session?.cookie) {
+      req.session.cookie.maxAge =
+        parametrosService.obtenerParametro('sesionMinutos') * 2 * 60 * 1000;
+    }
+    return finalizar.apply(this, argumentos);
+  };
+  next();
+}
 
 // RF5.1 y D4A-1: presenta una respuesta 403 a sesiones con un rol no autorizado.
 function mostrarAccesoDenegado(req, res) {
@@ -25,7 +38,8 @@ function controlarActividad(req, res, next) {
 
     if (
       !Number.isFinite(ultimaActividad) ||
-      tiempoInactivo > reglas.SESION_MINUTOS * 60 * 1000
+      tiempoInactivo >
+        parametrosService.obtenerParametro('sesionMinutos') * 60 * 1000
     ) {
       bitacora.registrar(
         'SESION_EXPIRADA',
@@ -158,6 +172,7 @@ function redirigirRolesAdministrativos(req, res, next) {
 }
 
 module.exports = {
+  configurarDuracionCookie,
   controlarActividad,
   requiereSesion,
   requiereRol,

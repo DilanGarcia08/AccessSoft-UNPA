@@ -1,7 +1,5 @@
 // Mensajes del sistema. Se usan TAL CUAL, sin reescribirlos (paquete Figma Bloque 1, sección 2).
 // Los marcados "PROPUESTO" no están en el documento DisenoSistemasV2 ni en el paquete Figma: confírmalos o cámbialos aquí.
-const reglas = require('./reglas');
-
 const mensajes = {
   // ---- CU_001 Solicitar creación de cuenta ----
   EXITO_SOLICITUD: 'Solicitud registrada y procesada. Hemos enviado tus credenciales temporales a tu correo registrado.',
@@ -72,8 +70,8 @@ const mensajes = {
   SIN_SOLICITUDES: 'Aún no tienes solicitudes registradas.',
   // PROPUESTO: mensajes del flujo de recuperación de contraseña CU_003 (D28).
   CUENTA_NO_EXISTE: 'No existe una cuenta asociada al correo o a la identificación ingresados.',
-  RECUPERACION_ENVIADA:
-    `Hemos enviado un enlace de recuperación a tu correo registrado. El enlace vence en ${reglas.TOKEN_RECUPERACION_MINUTOS} minutos.`,
+  RECUPERACION_ENVIADA: (minutos) =>
+    `Hemos enviado un enlace de recuperación a tu correo registrado. El enlace vence en ${minutos} minutos.`,
   ENLACE_EXPIRADO: 'El enlace de recuperación expiró o ya fue utilizado. Inicia el proceso de recuperación nuevamente.',
   RECUPERACION_EXITO: 'Contraseña restablecida correctamente. Ya puedes iniciar sesión con tu nueva contraseña.',
   TITULO_RECUPERAR_CONTRASENA: 'Recuperar contraseña',
@@ -129,19 +127,19 @@ const mensajes = {
   CORREO_INVALIDO: 'Ingresa un correo válido.',
   // PROPUESTO: el documento exige validar identidad (RF2.2) pero no define este texto.
   ESTUDIANTE_NO_ENCONTRADO: 'No encontramos un estudiante con los datos ingresados. Verifica la información e inténtalo de nuevo.',
-  vigenciaTemporal: (fechaTexto) =>
-    `Contraseña temporal vigente por ${reglas.VIGENCIA_TEMPORAL_HORAS} horas (hasta ${fechaTexto}). Debes cambiarla en tu primer inicio de sesión.`,
+  vigenciaTemporal: (fechaTexto, horas) =>
+    `Contraseña temporal vigente por ${horas} horas (hasta ${fechaTexto}). Debes cambiarla en tu primer inicio de sesión.`,
 
   // ---- CU_002 Iniciar sesión ----
   LOGIN_VACIO: 'Ingrese usuario y contraseña.',
-  credencialesIncorrectas: (intento) =>
-    `Usuario o contraseña incorrectos. Intento ${intento} de ${reglas.MAX_INTENTOS_FALLIDOS}.`,
+  credencialesIncorrectas: (intento, maxIntentos) =>
+    `Usuario o contraseña incorrectos. Intento ${intento} de ${maxIntentos}.`,
   AVISO_ULTIMO_INTENTO: 'Un intento más y tu cuenta se bloqueará temporalmente.',
-  BLOQUEO:
-    `Cuenta bloqueada temporalmente por ${reglas.MAX_INTENTOS_FALLIDOS} intentos fallidos. ` +
-    `Podrás intentarlo de nuevo en ${reglas.BLOQUEO_MINUTOS} minutos.`,
+  BLOQUEO: (maxIntentos, minutos) =>
+    `Cuenta bloqueada temporalmente por ${maxIntentos} intentos fallidos. Podrás intentarlo de nuevo en ${minutos} minutos.`,
   desbloqueoAutomatico: (horaTexto) => `Desbloqueo automático a las ${horaTexto}`,
-  NOTA_BLOQUEOS_DIA: `Si se superan ${reglas.MAX_BLOQUEOS_POR_DIA} bloqueos en un mismo día, se requiere la intervención del administrador`,
+  NOTA_BLOQUEOS_DIA: (maxBloqueos) =>
+    `Si se superan ${maxBloqueos} bloqueos en un mismo día, se requiere la intervención del administrador`,
   // PROPUESTO: bloqueo manual por exceso de bloqueos en el día (RN-04).
   BLOQUEO_ADMINISTRADOR: 'Tu cuenta fue bloqueada por exceder los bloqueos permitidos en un día. Comunícate con el administrador para desbloquearla.',
   // PROPUESTO: contraseña temporal vencida (RN-03: "deberá iniciar el proceso de recuperación de contraseña").
@@ -270,6 +268,22 @@ const mensajes = {
     'Revisa las fechas: deben tener un formato válido y la fecha inicial no puede ser posterior a la final.',
   FILTRO_INVALIDO:
     'Alguno de los filtros no es válido. Revisa los criterios e inténtalo de nuevo.',
+  // PROPUESTO: mensajes para CU_009 y CU_010 (requisitos-bloque4c.md, sección 8).
+  PARAMETROS_ACTUALIZADOS:
+    'La configuración se actualizó correctamente. Los cambios aplican a las operaciones nuevas.',
+  PARAMETROS_SIN_CAMBIOS: 'No hay cambios por guardar.',
+  PARAMETROS_RESTABLECIDOS:
+    'Se restablecieron los valores por defecto.',
+  PARAMETROS_INVALIDOS:
+    'Revisa los valores marcados: no se guardó ningún cambio.',
+  PARAMETRO_ENTERO: 'Ingresa un número entero.',
+  PARAMETRO_RANGO: (min, max) =>
+    `El valor debe estar entre ${min} y ${max}.`,
+  CONFIRMAR_RESTABLECER:
+    '¿Restablecer todos los parámetros a sus valores por defecto?',
+  SIN_DATOS_REPORTE:
+    'No hay solicitudes para generar el reporte con los criterios indicados.',
+  REPORTE_TIPO_INVALIDO: 'Selecciona un tipo de reporte válido.',
   asuntoDecision: (radicado, estado) =>
     `Actualización de solicitud ${radicado}: ${estado}`,
   cuerpoDecision: (estado, observaciones) =>
@@ -284,11 +298,11 @@ const mensajes = {
     'Tu cuenta fue desbloqueada. Ya puedes iniciar sesión.',
   // RF4.2 y RF4.3: contenido del correo simulado con las credenciales temporales.
   ASUNTO_CREDENCIALES: 'Credenciales de acceso a Academusoft',
-  cuerpoCredenciales: (usuario, passwordTemporal, venceEn) =>
+  cuerpoCredenciales: (usuario, passwordTemporal, venceEn, vigenciaHoras) =>
     [
       `Usuario: ${usuario}`,
       `Contraseña temporal: ${passwordTemporal}`,
-      mensajes.vigenciaTemporal(venceEn),
+      mensajes.vigenciaTemporal(venceEn, vigenciaHoras),
     ].join('\n'),
 
   // ---- CU_004 Cerrar sesión ----

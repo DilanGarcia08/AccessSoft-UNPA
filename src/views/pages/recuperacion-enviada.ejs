@@ -15,7 +15,7 @@
         <h1 id="titulo-recuperacion-enviada"><%= mensajes.TITULO_RECUPERAR_CONTRASENA %></h1>
         <%- include('../partials/alerta', {
           tipo: 'exito',
-          mensaje: mensajes.RECUPERACION_ENVIADA
+          mensaje: resultado.mensaje
         }) %>
         <% if (!resultado.correoEnviado) { %>
           <%- include('../partials/alerta', {

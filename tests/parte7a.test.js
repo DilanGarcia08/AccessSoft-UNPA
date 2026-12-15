@@ -134,6 +134,7 @@ test('db:init crea el usuario personal con la contraseña hasheada', () => {
   const datosInicializadosJson = JSON.parse(
     fs.readFileSync(datosInicializados, 'utf8')
   );
+  assert.deepEqual(datosInicializadosJson.parametros, {});
   const personal = datosInicializadosJson.usuarios.find(
     (usuario) => usuario.usuario === 'personal'
   );

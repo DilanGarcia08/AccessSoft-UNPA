@@ -1,6 +1,7 @@
 const reglas = require('../config/reglas');
 const mensajes = require('../config/mensajes');
 const recuperacionService = require('../services/recuperacion.service');
+const parametrosService = require('../services/parametros.service');
 
 const nombresRequisitos = {
   longitud: () => mensajes.PASSWORD_REQUISITO_LONGITUD(reglas.PASSWORD_MIN_LONGITUD),
@@ -55,6 +56,9 @@ function procesarFormularioRecuperacion(req, res) {
   req.session.resultadoRecuperacion = {
     correoEnviado: resultado.correoEnviado,
     enlace: resultado.enlace || null,
+    mensaje: mensajes.RECUPERACION_ENVIADA(
+      parametrosService.obtenerParametro('tokenRecuperacionMinutos')
+    ),
   };
   return res.redirect(303, '/recuperar-contrasena/enviado');
 }

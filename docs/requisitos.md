@@ -18,7 +18,7 @@ Además, por ser transversales a estos casos de uso: RF5.3 (bitácora), RF4.2 y 
 - Bloque 3: CU_003 Recuperar contraseña (RF2.4).
 - Bloque 4A: CU_007 Gestionar solicitudes y desbloqueo manual (RN-04): [Requisitos del Bloque 4A](./requisitos-bloque4a.md).
 - Bloque 4B: CU_008 Consulta masiva (RF4.6), CU_011 Auditoría (RF5.3): [Requisitos del Bloque 4B](./requisitos-bloque4b.md).
-- Bloque 4C: CU_009 Configurar parámetros (RF5.2), CU_010 Reportes (RF5.4).
+- Bloque 4C: CU_009 Configurar parámetros (RF5.2), CU_010 Reportes (RF5.4): [Requisitos del Bloque 4C](./requisitos-bloque4c.md).
 
 ## 2. Reglas de negocio (texto del documento)
 
@@ -92,7 +92,7 @@ Además, por ser transversales a estos casos de uso: RF5.3 (bitácora), RF4.2 y 
 ## 6. Decisiones de implementación (no están en el documento: confírmalas)
 
 - **D1. Roles en el login.** CU_002 lo usan Estudiante y Administrador. La entidad `usuarios` lleva el campo `rol`. En el Bloque 1 el estudiante va al panel; el administrador va a una página «Panel administrativo» marcada para el Bloque 4. Se crea un usuario administrador de ejemplo.
-- **D2. «Si se superan 3 bloqueos en un mismo día» (frase literal de RN-04).** «Superar 3» significa más de 3: el cuarto bloqueo del día ya no se libera solo y queda en desbloqueo manual (`bloqueo_manual = 1`). El número vive en `MAX_BLOQUEOS_POR_DIA`.
+- **D2. «Si se superan 3 bloqueos en un mismo día» (frase literal de RN-04).** «Superar 3» significa más que el valor vigente de `maxBloqueosPorDia`: el siguiente bloqueo del día ya no se libera solo y queda en desbloqueo manual (`bloqueo_manual = 1`). El valor por defecto es 3 y es configurable por el administrador (D4C-8).
 - **D3. Nombre de usuario.** Se genera con la **inicial del primer nombre + primer apellido**, sin tildes, en minúsculas (Juan Pérez → `jperez`, como el ejemplo del documento), tomando los datos del registro de `estudiantes_academusoft` en el repositorio JSON (que guarda nombres y apellidos por separado), no del texto del formulario. Si hay colisión: `jperez2`, `jperez3`… Si queda de menos de 5 caracteres, se usa el primer nombre completo + primer apellido y, si aún es corto, se agrega sufijo numérico.
 - **D4. Correo.** No hay SMTP real. Cada envío se guarda como registro de la entidad `correos_simulados` en `db/datos.json`, con estado `Enviada` o `Fallida` (el documento pide marcar la notificación como «Fallida» y alertar si el envío falla). Solo en desarrollo ese registro contiene la contraseña temporal en claro, porque es lo que se «entrega».
 - **D5. Expiración de sesión.** El documento no da el tiempo: se propone 30 minutos (`SESION_MINUTOS`).
@@ -101,7 +101,7 @@ Además, por ser transversales a estos casos de uso: RF5.3 (bitácora), RF4.2 y 
 - **D8. Orden de validaciones en CU_001:** campos obligatorios → estudiante existe → matrícula pagada y activa (RF1.2) → no tiene cuenta activa (RF1.3) → se crea usuario y contraseña temporal → se registra la solicitud (radicado `SOL-AAAA-NNNN` consecutivo) → se «envía» el correo → se escribe la bitácora.
 - **D9. Catálogo de programas.** La colección `programas` se reutilizará en CU_005 como catálogo del programa de interés (RF3.1).
 - **D10. Usuario inexistente en el inicio de sesión.** Se devuelve el mismo resultado de credenciales incorrectas que para un usuario existente, sin revelar si la cuenta está registrada. El contador de intentos para usuarios inexistentes se conserva en la sesión y no supera `MAX_INTENTOS_FALLIDOS`.
-- **D11. Expiración de sesión por inactividad.** La última actividad se guarda en `ultimaActividad` dentro de la sesión. La cookie dura más que `SESION_MINUTOS` para permitir detectar y avisar que la sesión expiró por inactividad.
+- **D11. Expiración de sesión por inactividad.** La última actividad se guarda en `ultimaActividad` dentro de la sesión. El valor vigente de `sesionMinutos` determina el tiempo de inactividad y la cookie dura más que ese valor para permitir detectar y avisar que la sesión expiró. Su valor por defecto es 30 minutos y el administrador puede configurarlo (D4C-8).
 - **D12. Desbloqueo manual.** El documento no define un caso de uso para el desbloqueo manual de cuentas; queda propuesto para el Bloque 4.
 - **D13. Contraseña temporal visible en el prototipo.** Se muestra en la pantalla de solicitud exitosa para facilitar las pruebas, salvo que `DEMO_MOSTRAR_PASSWORD=0` en `.env`. Solo se devuelve en el resultado PRG de una sola vez; se guarda hasheada en `usuarios` y en texto claro únicamente en `correos_simulados` (D4), nunca en solicitudes ni en bitácora. En un sistema real se entrega solo por correo (RF4.2).
 - **D14. Inicio público y sesión activa.** El inicio público solo se muestra a usuarios sin sesión. Con sesión activa se redirige al panel correspondiente según el rol; con contraseña temporal pendiente se redirige al cambio obligatorio de contraseña.

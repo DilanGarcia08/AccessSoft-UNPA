@@ -182,7 +182,10 @@ test('Juan Pérez muestra la clave demo y permite iniciar sesión con cambio obl
   assert.ok(htmlExitoso.includes(mensajes.NOTA_PASSWORD_TEMPORAL_DEMO));
   assert.ok(
     htmlExitoso.includes(
-      mensajes.vigenciaTemporal(vistaResultado.locales.fechaVencimiento)
+      mensajes.vigenciaTemporal(
+        vistaResultado.locales.fechaVencimiento,
+        reglas.VIGENCIA_TEMPORAL_HORAS
+      )
     )
   );
 
@@ -221,6 +224,7 @@ test('con DEMO_MOSTRAR_PASSWORD=0 no devuelve ni renderiza la clave temporal', (
     const servicio = require(${JSON.stringify(path.join(__dirname, '..', 'src', 'services', 'solicitud.service'))});
     const ejs = require('ejs');
     const mensajes = require(${JSON.stringify(path.join(__dirname, '..', 'src', 'config', 'mensajes'))});
+    const parametros = require(${JSON.stringify(path.join(__dirname, '..', 'src', 'services', 'parametros.service'))});
     (async () => {
       datos.inicializarDatos(seed);
       const resultado = servicio.solicitarCuenta({
@@ -245,6 +249,7 @@ test('con DEMO_MOSTRAR_PASSWORD=0 no devuelve ni renderiza la clave temporal', (
           mensajes,
           resultado,
           fechaVencimiento: '13/12/2026',
+          vigenciaTemporalHoras: parametros.obtenerParametro('vigenciaTemporalHoras'),
           usuarioSesion: null,
           tipoAvisoSesion: null,
           avisoSesion: null,
@@ -263,7 +268,12 @@ test('con DEMO_MOSTRAR_PASSWORD=0 no devuelve ni renderiza la clave temporal', (
         ${JSON.stringify(path.join(__dirname, '..', 'src', 'views', 'pages', 'recuperacion-enviada.ejs'))},
         {
           mensajes,
-          resultado: resultadoRecuperacion,
+          resultado: {
+            ...resultadoRecuperacion,
+            mensaje: mensajes.RECUPERACION_ENVIADA(
+              parametros.obtenerParametro('tokenRecuperacionMinutos')
+            ),
+          },
           usuarioSesion: null,
           tipoAvisoSesion: null,
           avisoSesion: null,
@@ -302,6 +312,7 @@ test('la contraseña temporal se muestra si el interruptor falta o no es 0', () 
     const servicio = require(${JSON.stringify(path.join(__dirname, '..', 'src', 'services', 'solicitud.service'))});
     const ejs = require('ejs');
     const mensajes = require(${JSON.stringify(path.join(__dirname, '..', 'src', 'config', 'mensajes'))});
+    const parametros = require(${JSON.stringify(path.join(__dirname, '..', 'src', 'services', 'parametros.service'))});
     (async () => {
       assert.equal(reglas.MOSTRAR_PASSWORD_DEMO, true);
       datos.inicializarDatos(seed);
@@ -320,6 +331,7 @@ test('la contraseña temporal se muestra si el interruptor falta o no es 0', () 
           mensajes,
           resultado,
           fechaVencimiento: '13/12/2026',
+          vigenciaTemporalHoras: parametros.obtenerParametro('vigenciaTemporalHoras'),
           usuarioSesion: null,
           tipoAvisoSesion: null,
           avisoSesion: null,
@@ -334,7 +346,12 @@ test('la contraseña temporal se muestra si el interruptor falta o no es 0', () 
         ${JSON.stringify(path.join(__dirname, '..', 'src', 'views', 'pages', 'recuperacion-enviada.ejs'))},
         {
           mensajes,
-          resultado: resultadoRecuperacion,
+          resultado: {
+            ...resultadoRecuperacion,
+            mensaje: mensajes.RECUPERACION_ENVIADA(
+              parametros.obtenerParametro('tokenRecuperacionMinutos')
+            ),
+          },
           usuarioSesion: null,
           tipoAvisoSesion: null,
           avisoSesion: null,

@@ -24,7 +24,10 @@ function inicializar() {
     seed.recuperaciones = [];
   }
 
-  datos.inicializarDatos(seed);
+  datos.inicializarDatos({
+    ...seed,
+    parametros: {},
+  });
   datos.guardarUsuario({
     usuario: 'cmejia',
     password_hash: credenciales.hashear('Cmejia#2026'),
@@ -70,7 +73,10 @@ function inicializar() {
 
   const colecciones = datos.obtenerDatos();
   for (const [seccion, registros] of Object.entries(colecciones)) {
-    console.log(`${seccion}: ${registros.length} registro(s)`);
+    const cantidad = Array.isArray(registros)
+      ? registros.length
+      : Object.keys(registros).length;
+    console.log(`${seccion}: ${cantidad} registro(s)`);
   }
 }
 

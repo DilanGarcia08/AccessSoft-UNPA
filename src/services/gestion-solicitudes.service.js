@@ -4,6 +4,7 @@ const mensajes = require('../config/mensajes');
 const bitacora = require('./bitacora.service');
 const correo = require('./correo.service');
 const credenciales = require('./credenciales.service');
+const parametrosService = require('./parametros.service');
 
 const ROLES_AUTORIZADOS = new Set(['personal', 'administrador']);
 
@@ -242,7 +243,11 @@ function decidirSolicitud(
     );
     passwordTemporal = credenciales.generarPasswordTemporal();
     venceEn = new Date(
-      ahora.getTime() + reglas.VIGENCIA_TEMPORAL_HORAS * 60 * 60 * 1000
+      ahora.getTime() +
+        parametrosService.obtenerParametro('vigenciaTemporalHoras') *
+          60 *
+          60 *
+          1000
     ).toISOString();
     usuarioNuevo = {
       usuario: nombreUsuario,

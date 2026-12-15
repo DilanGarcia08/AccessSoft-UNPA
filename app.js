@@ -3,9 +3,9 @@ require('./src/config/env');
 const express = require('express');
 const session = require('express-session');
 const path = require('node:path');
-const reglas = require('./src/config/reglas');
 const mensajes = require('./src/config/mensajes');
 const {
+  configurarDuracionCookie,
   controlarActividad,
   bloqueaSiDebeCambiar,
 } = require('./src/middlewares/sesion.middleware');
@@ -40,10 +40,10 @@ app.use(
       httpOnly: true,
       sameSite: 'lax',
       secure: process.env.NODE_ENV === 'production',
-      maxAge: reglas.SESION_MINUTOS * 2 * 60 * 1000,
     },
   })
 );
+app.use(configurarDuracionCookie);
 app.use((req, res, next) => {
   res.locals.mensajes = mensajes;
   next();

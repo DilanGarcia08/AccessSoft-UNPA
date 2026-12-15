@@ -1,16 +1,16 @@
 const datos = require('../repositories/datos');
-const reglas = require('../config/reglas');
 const bitacora = require('./bitacora.service');
 const credenciales = require('./credenciales.service');
+const parametrosService = require('./parametros.service');
 
 // D10 y RF2.5: limita el contador de intentos para usuarios inexistentes.
-function siguienteIntentoSesion(intentoSesion) {
+function siguienteIntentoSesion(intentoSesion, maxIntentos) {
   const intentosPrevios = Number.isFinite(Number(intentoSesion))
     ? Math.trunc(Number(intentoSesion))
     : 0;
   return Math.min(
     Math.max(intentosPrevios + 1, 1),
-    reglas.MAX_INTENTOS_FALLIDOS
+    maxIntentos
   );
 }
 
@@ -21,13 +21,13 @@ function temporalVencida(venceEn, ahora) {
 }
 
 // RF2.5 y RN-04: registra el fallo, actualiza intentos y aplica el bloqueo temporizado.
-function registrarFallo(usuario, ahora) {
+function registrarFallo(usuario, ahora, parametros) {
   const intento = Math.min(
     usuario.intentos_fallidos + 1,
-    reglas.MAX_INTENTOS_FALLIDOS
+    parametros.maxIntentosFallidos
   );
 
-  if (intento < reglas.MAX_INTENTOS_FALLIDOS) {
+  if (intento < parametros.maxIntentosFallidos) {
     datos.guardarUsuario({
       ...usuario,
       intentos_fallidos: intento,
@@ -49,9 +49,9 @@ function registrarFallo(usuario, ahora) {
     String(usuario.fecha_bloqueos || '').slice(0, 10) === fechaHoy
       ? usuario.bloqueos_hoy + 1
       : 1;
-  const bloqueoManual = bloqueosHoy > reglas.MAX_BLOQUEOS_POR_DIA;
+  const bloqueoManual = bloqueosHoy > parametros.maxBloqueosPorDia;
   const hasta = new Date(
-    ahora.getTime() + reglas.BLOQUEO_MINUTOS * 60 * 1000
+    ahora.getTime() + parametros.bloqueoMinutos * 60 * 1000
   ).toISOString();
 
   datos.guardarUsuario({
@@ -95,13 +95,18 @@ function iniciarSesion(usuario, password, ahora = new Date(), intentoSesion = 0)
     throw new TypeError('La fecha de autenticación debe ser una fecha válida.');
   }
 
+  // D4C-8: las reglas se leen en cada intento, sin cambiar el orden de validación.
+  const parametros = parametrosService.obtenerParametros();
   const cuenta = datos.buscarUsuario(usuario.trim());
 
   if (!cuenta) {
     return {
       ok: false,
       tipo: 'credenciales',
-      intento: siguienteIntentoSesion(intentoSesion),
+      intento: siguienteIntentoSesion(
+        intentoSesion,
+        parametros.maxIntentosFallidos
+      ),
     };
   }
 
@@ -125,7 +130,7 @@ function iniciarSesion(usuario, password, ahora = new Date(), intentoSesion = 0)
   }
 
   if (!credenciales.verificar(password, cuenta.password_hash)) {
-    return registrarFallo(cuenta, ahora);
+    return registrarFallo(cuenta, ahora, parametros);
   }
 
   const debeCambiarPassword = cuenta.debe_cambiar_password === 1;

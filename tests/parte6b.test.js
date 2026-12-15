@@ -237,7 +237,10 @@ test('recuperar por correo redirige y muestra el enlace en modo demo', async () 
   assert.equal(envio.status, 303);
   assert.equal(envio.headers.get('location'), '/recuperar-contrasena/enviado');
   const { html, ruta } = await obtenerEnlaceDemo(cliente);
-  assert.match(html, new RegExp(mensajes.RECUPERACION_ENVIADA));
+  assert.match(
+    html,
+    new RegExp(mensajes.RECUPERACION_ENVIADA(reglas.TOKEN_RECUPERACION_MINUTOS))
+  );
   assert.match(html, /Solo para el prototipo: tu enlace de recuperación/);
   assert.match(html, new RegExp(mensajes.NOTA_ENLACE_RECUPERACION_DEMO));
   assert.match(ruta, /^\/restablecer-contrasena\/[a-f0-9]{64}$/);
@@ -255,7 +258,10 @@ test('con DEMO_MOSTRAR_PASSWORD=0 el enlace no aparece en el HTML', async () => 
   const html = await respuesta.text();
 
   assert.equal(respuesta.status, 200);
-  assert.match(html, new RegExp(mensajes.RECUPERACION_ENVIADA));
+  assert.match(
+    html,
+    new RegExp(mensajes.RECUPERACION_ENVIADA(reglas.TOKEN_RECUPERACION_MINUTOS))
+  );
   assert.doesNotMatch(html, /restablecer-contrasena\/[a-f0-9]{64}/);
   assert.doesNotMatch(html, /Solo para el prototipo: tu enlace de recuperación/);
 });
