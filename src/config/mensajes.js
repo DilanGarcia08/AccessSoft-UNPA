@@ -228,6 +228,15 @@ const mensajes = {
   DECISION_INVALIDA: 'Selecciona una decisión válida para la solicitud.',
   CUENTA_NO_EXISTE_DESBLOQUEO: 'No se encontró una cuenta con ese usuario.',
   CUENTA_NO_BLOQUEADA: 'La cuenta no tiene un bloqueo vigente.',
+  // PROPUESTO: mensajes del Bloque 4B (CU_011, CU_008 y D4B-1 a D4B-10).
+  SIN_REGISTROS_AUDITORIA:
+    'No se encontraron registros de auditoría con los criterios indicados.',
+  SIN_RESULTADOS_CONSULTA:
+    'No se encontraron solicitudes con los criterios indicados.',
+  FECHAS_INVALIDAS:
+    'Revisa las fechas: deben tener un formato válido y la fecha inicial no puede ser posterior a la final.',
+  FILTRO_INVALIDO:
+    'Alguno de los filtros no es válido. Revisa los criterios e inténtalo de nuevo.',
   asuntoDecision: (radicado, estado) =>
     `Actualización de solicitud ${radicado}: ${estado}`,
   cuerpoDecision: (estado, observaciones) =>

@@ -507,6 +507,11 @@ function agregarBitacora(evento, actor, detalle) {
   return { ...registro };
 }
 
+// D4B-8, RF5.3 y RNF-AUD-01: entrega copias de lectura sin exponer la bitácora mutable.
+function listarBitacora() {
+  return leerDatos().bitacora.map((registro) => structuredClone(registro));
+}
+
 module.exports = {
   inicializarDatos,
   obtenerDatos,
@@ -535,4 +540,5 @@ module.exports = {
   marcarRecuperacionUsada,
   invalidarRecuperaciones,
   agregarBitacora,
+  listarBitacora,
 };

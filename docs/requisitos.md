@@ -17,7 +17,8 @@ Además, por ser transversales a estos casos de uso: RF5.3 (bitácora), RF4.2 y 
 - Bloque 2: CU_005 Capturar solicitud de ingreso (aspirante, RF2.1, RF2.2, RF3.1–3.3) y CU_006 Consultar estado de solicitud (RF3.6).
 - Bloque 3: CU_003 Recuperar contraseña (RF2.4).
 - Bloque 4A: CU_007 Gestionar solicitudes y desbloqueo manual (RN-04): [Requisitos del Bloque 4A](./requisitos-bloque4a.md).
-- Bloques 4B y 4C: CU_008 Consulta masiva (RF4.6), CU_009 Configurar parámetros (RF5.2), CU_010 Reportes (RF5.4), CU_011 Auditoría (RF5.3).
+- Bloque 4B: CU_008 Consulta masiva (RF4.6), CU_011 Auditoría (RF5.3): [Requisitos del Bloque 4B](./requisitos-bloque4b.md).
+- Bloque 4C: CU_009 Configurar parámetros (RF5.2), CU_010 Reportes (RF5.4).
 
 ## 2. Reglas de negocio (texto del documento)
 

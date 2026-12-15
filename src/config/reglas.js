@@ -12,6 +12,9 @@ const reglas = {
   PUNTAJE_MINIMO_ADMISION: 250,
   // D4A-4 PROPUESTO: longitud máxima de las observaciones de gestión.
   MAX_OBSERVACIONES_CARACTERES: 500,
+  // D4B-5 PROPUESTO: tamaño de página para auditoría y consulta masiva.
+  PAGINA_AUDITORIA: 20,
+  PAGINA_CONSULTA: 10,
 
   // Solo prototipo: en un sistema real la contraseña solo se entrega por correo (RF4.2).
   MOSTRAR_PASSWORD_DEMO:
