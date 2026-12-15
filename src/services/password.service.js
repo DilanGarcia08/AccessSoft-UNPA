@@ -48,16 +48,33 @@ function cambiarPasswordObligatorio(usuarioId, nueva, confirmacion) {
     errores.push({ tipo: 'no_coinciden' });
   }
 
+  const datos = require('../repositories/datos');
+  const bitacora = require('./bitacora.service');
+  const usuario =
+    Number.isSafeInteger(usuarioId) && usuarioId > 0
+      ? datos.usuarioPorId(usuarioId)
+      : null;
+  const requiereCambio = usuario?.debe_cambiar_password === 1;
+  if (
+    requiereCambio &&
+    nuevaTexto.length > 0 &&
+    credenciales.verificar(nuevaTexto, usuario.password_hash)
+  ) {
+    errores.push({ tipo: 'repetida' });
+    bitacora.registrar(
+      'PASSWORD_REPETIDA_RECHAZADA',
+      'sistema',
+      'Se rechazó una contraseña igual a la vigente.'
+    );
+  }
+
   if (errores.length > 0) {
     return { ok: false, errores };
   }
 
-  const datos = require('../repositories/datos');
-  const bitacora = require('./bitacora.service');
   const passwordHash = credenciales.hashear(nuevaTexto);
-  const usuario = datos.usuarioPorId(usuarioId);
 
-  if (!usuario || usuario.debe_cambiar_password !== 1) {
+  if (!requiereCambio) {
     throw new Error('No existe una cuenta que requiera cambio obligatorio.');
   }
 

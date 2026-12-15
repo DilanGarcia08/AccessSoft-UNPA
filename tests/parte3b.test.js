@@ -253,6 +253,25 @@ test('con DEMO_MOSTRAR_PASSWORD=0 no devuelve ni renderiza la clave temporal', (
       assert.equal(html.includes(password), false);
       assert.equal(html.includes('resumen__password-demo'), false);
       assert.equal(html.includes(mensajes.NOTA_PASSWORD_TEMPORAL_DEMO), false);
+
+      const recuperacion = require(${JSON.stringify(path.join(__dirname, '..', 'src', 'services', 'recuperacion.service'))});
+      const resultadoRecuperacion = recuperacion.solicitarRecuperacion('jperez@unpa.edu.co');
+      assert.equal(resultadoRecuperacion.enlace, undefined);
+      const correoRecuperacion = datos.obtenerDatos().correos.at(-1).cuerpo;
+      assert.ok(correoRecuperacion.includes('restablecer-contrasena/'));
+      const htmlRecuperacion = await ejs.renderFile(
+        ${JSON.stringify(path.join(__dirname, '..', 'src', 'views', 'pages', 'recuperacion-enviada.ejs'))},
+        {
+          mensajes,
+          resultado: resultadoRecuperacion,
+          usuarioSesion: null,
+          tipoAvisoSesion: null,
+          avisoSesion: null,
+        }
+      );
+      assert.equal(htmlRecuperacion.includes('restablecer-contrasena/'), false);
+      assert.equal(htmlRecuperacion.includes(password), false);
+      assert.equal(htmlRecuperacion.includes('enlace-recuperacion-demo'), false);
     })().catch((error) => {
       console.error(error);
       process.exitCode = 1;
@@ -272,6 +291,116 @@ test('con DEMO_MOSTRAR_PASSWORD=0 no devuelve ni renderiza la clave temporal', (
     0,
     `La prueba aislada falló:\n${ejecucion.stdout}\n${ejecucion.stderr}`
   );
+});
+
+test('la contraseña temporal se muestra si el interruptor falta o no es 0', () => {
+  const script = `
+    const assert = require('node:assert/strict');
+    const datos = require(${JSON.stringify(path.join(__dirname, '..', 'src', 'repositories', 'datos'))});
+    const seed = require(${JSON.stringify(path.join(__dirname, '..', 'db', 'seed.json'))});
+    const reglas = require(${JSON.stringify(path.join(__dirname, '..', 'src', 'config', 'reglas'))});
+    const servicio = require(${JSON.stringify(path.join(__dirname, '..', 'src', 'services', 'solicitud.service'))});
+    const ejs = require('ejs');
+    const mensajes = require(${JSON.stringify(path.join(__dirname, '..', 'src', 'config', 'mensajes'))});
+    (async () => {
+      assert.equal(reglas.MOSTRAR_PASSWORD_DEMO, true);
+      datos.inicializarDatos(seed);
+      const resultado = servicio.solicitarCuenta({
+        tipoDocumento: 'CC',
+        numeroDocumento: '1.113.456.789',
+        nombres: 'Juan Pérez',
+        programa: String(seed.programas.find((programa) => programa.nombre === 'Ingeniería de Sistemas').id),
+        correo: 'jperez@unpa.edu.co',
+      });
+      assert.equal(resultado.ok, true);
+      assert.equal(typeof resultado.passwordTemporal, 'string');
+      const html = await ejs.renderFile(
+        ${JSON.stringify(path.join(__dirname, '..', 'src', 'views', 'pages', 'solicitud-exitosa.ejs'))},
+        {
+          mensajes,
+          resultado,
+          fechaVencimiento: '13/12/2026',
+          usuarioSesion: null,
+          tipoAvisoSesion: null,
+          avisoSesion: null,
+        }
+      );
+      assert.ok(html.includes(ejs.escapeXML(resultado.passwordTemporal)));
+
+      const recuperacion = require(${JSON.stringify(path.join(__dirname, '..', 'src', 'services', 'recuperacion.service'))});
+      const resultadoRecuperacion = recuperacion.solicitarRecuperacion('jperez@unpa.edu.co');
+      assert.equal(typeof resultadoRecuperacion.enlace, 'string');
+      const htmlRecuperacion = await ejs.renderFile(
+        ${JSON.stringify(path.join(__dirname, '..', 'src', 'views', 'pages', 'recuperacion-enviada.ejs'))},
+        {
+          mensajes,
+          resultado: resultadoRecuperacion,
+          usuarioSesion: null,
+          tipoAvisoSesion: null,
+          avisoSesion: null,
+        }
+      );
+      assert.ok(htmlRecuperacion.includes(resultadoRecuperacion.enlace));
+    })().catch((error) => {
+      console.error(error);
+      process.exitCode = 1;
+    });
+  `;
+
+  for (const [indice, valor] of [undefined, '1', ' 1 '].entries()) {
+    const entorno = {
+      ...process.env,
+      DATA_PATH: path.join(directorioTemporal, `datos-demo-${indice}.json`),
+    };
+    if (valor === undefined) {
+      delete entorno.DEMO_MOSTRAR_PASSWORD;
+    } else {
+      entorno.DEMO_MOSTRAR_PASSWORD = valor;
+    }
+
+    const ejecucion = spawnSync(process.execPath, ['-e', script], {
+      encoding: 'utf8',
+      env: entorno,
+    });
+    assert.equal(
+      ejecucion.status,
+      0,
+      `El modo demo no mostró la contraseña para ${String(valor)}:\n${ejecucion.stdout}\n${ejecucion.stderr}`
+    );
+  }
+});
+
+test('DEMO_MOSTRAR_PASSWORD solo se apaga con 0 y recorta espacios', () => {
+  const rutaReglas = path.join(__dirname, '..', 'src', 'config', 'reglas.js');
+  function consultarConfiguracion(valor) {
+    const entorno = { ...process.env };
+    if (valor === undefined) {
+      delete entorno.DEMO_MOSTRAR_PASSWORD;
+    } else {
+      entorno.DEMO_MOSTRAR_PASSWORD = valor;
+    }
+    const ejecucion = spawnSync(
+      process.execPath,
+      ['-e', `console.log(JSON.stringify(require(${JSON.stringify(rutaReglas)}).MOSTRAR_PASSWORD_DEMO))`],
+      {
+        encoding: 'utf8',
+        env: entorno,
+      }
+    );
+    assert.equal(
+      ejecucion.status,
+      0,
+      `No se pudo leer la configuración:\n${ejecucion.stderr}`
+    );
+    return JSON.parse(ejecucion.stdout.trim().split(/\r?\n/).at(-1));
+  }
+
+  assert.equal(consultarConfiguracion(undefined), true);
+  assert.equal(consultarConfiguracion('1'), true);
+  assert.equal(consultarConfiguracion(' 0 '), false);
+  assert.equal(consultarConfiguracion('0'), false);
+  assert.equal(consultarConfiguracion('false'), true);
+  assert.equal(consultarConfiguracion(' 1 '), true);
 });
 
 test('Juan con un programa distinto se rechaza sin revelar qué dato no coincide', () => {

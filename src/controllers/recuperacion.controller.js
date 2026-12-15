@@ -86,6 +86,7 @@ function mostrarFormularioRestablecer(req, res) {
     complejidad: false,
     requisitosFaltantes: [],
     contrasenasNoCoinciden: false,
+    repetida: false,
     nueva: false,
     confirmacion: false,
   };
@@ -106,6 +107,7 @@ function prepararErroresRestablecimiento(errores, nueva, confirmacion) {
     (error) => error.tipo === 'complejidad'
   );
   const noCoinciden = errores.some((error) => error.tipo === 'no_coinciden');
+  const repetida = errores.some((error) => error.tipo === 'repetida');
   const requisitosFaltantes = errorComplejidad
     ? Object.entries(errorComplejidad.requisitos)
         .filter(([, cumple]) => !cumple)
@@ -117,8 +119,8 @@ function prepararErroresRestablecimiento(errores, nueva, confirmacion) {
     complejidad: Boolean(errorComplejidad && nueva.length > 0),
     requisitosFaltantes,
     contrasenasNoCoinciden: noCoinciden,
-    nueva:
-      nueva.length === 0 || Boolean(errorComplejidad),
+    repetida,
+    nueva: nueva.length === 0 || Boolean(errorComplejidad) || repetida,
     confirmacion: confirmacion.length === 0 || noCoinciden,
   };
 }

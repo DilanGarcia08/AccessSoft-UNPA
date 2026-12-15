@@ -279,6 +279,21 @@ test('cambio obligatorio acumula errores y, al ser válido, permite iniciar sesi
   const vacio = passwordService.cambiarPasswordObligatorio(usuarioId, '', '');
   assert.ok(vacio.errores.some((error) => error.tipo === 'vacio'));
 
+  const hashTemporal = datos.buscarUsuario('cambio').password_hash;
+  const repetida = passwordService.cambiarPasswordObligatorio(
+    usuarioId,
+    'Temporal#2026',
+    'Temporal#2026'
+  );
+  assert.deepEqual(repetida.errores.map((error) => error.tipo), ['repetida']);
+  assert.equal(datos.buscarUsuario('cambio').password_hash, hashTemporal);
+  assert.equal(
+    datos.obtenerDatos().bitacora.some(
+      (fila) => fila.evento === 'PASSWORD_REPETIDA_RECHAZADA'
+    ),
+    true
+  );
+
   assert.deepEqual(
     passwordService.cambiarPasswordObligatorio(
       usuarioId,

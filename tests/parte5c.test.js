@@ -8,14 +8,27 @@ const { once } = require('node:events');
 const directorioTemporal = fs.mkdtempSync(
   path.join(os.tmpdir(), 'accesssoft-parte5c-')
 );
+const directorioTrabajoAnterior = process.cwd();
 const variablesAnteriores = {
   DATA_PATH: process.env.DATA_PATH,
   SESSION_SECRET: process.env.SESSION_SECRET,
   NODE_ENV: process.env.NODE_ENV,
+  DEMO_MOSTRAR_PASSWORD: process.env.DEMO_MOSTRAR_PASSWORD,
 };
 process.env.DATA_PATH = path.join(directorioTemporal, 'datos.json');
 process.env.SESSION_SECRET = 'clave-de-prueba-sesion-parte5c';
 process.env.NODE_ENV = 'test';
+fs.writeFileSync(
+  path.join(directorioTemporal, '.env'),
+  [
+    `DATA_PATH=${process.env.DATA_PATH.replace(/\\/g, '/')}`,
+    `SESSION_SECRET=${process.env.SESSION_SECRET}`,
+    'NODE_ENV=test',
+    'DEMO_MOSTRAR_PASSWORD=1',
+  ].join('\n')
+);
+process.chdir(directorioTemporal);
+const app = require('../app');
 
 const datos = require('../src/repositories/datos');
 const seed = require('../db/seed.json');
@@ -26,7 +39,6 @@ const reglas = require('../src/config/reglas');
 const solicitudCuentaService = require('../src/services/solicitud.service');
 const solicitudIngresoService = require('../src/services/solicitud-ingreso.service');
 const passwordService = require('../src/services/password.service');
-const app = require('../app');
 const server = app.listen(0);
 const servidorListo = once(server, 'listening');
 
@@ -123,6 +135,7 @@ test.after(async () => {
   await new Promise((resolve, reject) => {
     server.close((error) => (error ? reject(error) : resolve()));
   });
+  process.chdir(directorioTrabajoAnterior);
   fs.rmSync(directorioTemporal, { recursive: true, force: true });
 
   for (const [nombre, valor] of Object.entries(variablesAnteriores)) {

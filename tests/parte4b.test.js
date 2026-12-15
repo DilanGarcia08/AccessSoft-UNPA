@@ -8,17 +8,29 @@ const { once } = require('node:events');
 const directorioTemporal = fs.mkdtempSync(
   path.join(os.tmpdir(), 'accesssoft-parte4b-')
 );
+const directorioTrabajoAnterior = process.cwd();
 const rutaAnterior = process.env.DATA_PATH;
 const secretoAnterior = process.env.SESSION_SECRET;
 const entornoAnterior = process.env.NODE_ENV;
+const demoAnterior = process.env.DEMO_MOSTRAR_PASSWORD;
 process.env.DATA_PATH = path.join(directorioTemporal, 'datos.json');
 process.env.SESSION_SECRET = 'clave-de-prueba-sesion-parte4b';
 process.env.NODE_ENV = 'test';
+fs.writeFileSync(
+  path.join(directorioTemporal, '.env'),
+  [
+    `DATA_PATH=${process.env.DATA_PATH.replace(/\\/g, '/')}`,
+    `SESSION_SECRET=${process.env.SESSION_SECRET}`,
+    'NODE_ENV=test',
+    'DEMO_MOSTRAR_PASSWORD=1',
+  ].join('\n')
+);
+process.chdir(directorioTemporal);
+const app = require('../app');
 
 const datos = require('../src/repositories/datos');
 datos.inicializarDatos(require('../db/seed.json'));
 const credenciales = require('../src/services/credenciales.service');
-const app = require('../app');
 const reglas = require('../src/config/reglas');
 const mensajes = require('../src/config/mensajes');
 const { controlarActividad } = require('../src/middlewares/sesion.middleware');
@@ -160,6 +172,7 @@ test.after(async () => {
   await new Promise((resolve, reject) => {
     server.close((error) => (error ? reject(error) : resolve()));
   });
+  process.chdir(directorioTrabajoAnterior);
   fs.rmSync(directorioTemporal, { recursive: true, force: true });
 
   if (rutaAnterior === undefined) {
@@ -176,6 +189,11 @@ test.after(async () => {
     delete process.env.NODE_ENV;
   } else {
     process.env.NODE_ENV = entornoAnterior;
+  }
+  if (demoAnterior === undefined) {
+    delete process.env.DEMO_MOSTRAR_PASSWORD;
+  } else {
+    process.env.DEMO_MOSTRAR_PASSWORD = demoAnterior;
   }
 });
 
@@ -325,6 +343,25 @@ test('el formulario HTML real cambia la contraseña y permite entrar al panel', 
   assert.match(html, /aria-live="polite"/);
   assert.match(html, /Al menos 8 caracteres/);
   assert.match(html, /Un carácter especial de !@#\$%\^&amp;\*/);
+
+  const passwordRepetida = await enviarCambioDesdeHtml(
+    cliente,
+    formulario,
+    'Temporal#2026',
+    'Temporal#2026'
+  );
+  assert.equal(passwordRepetida.status, 303);
+  assert.equal(passwordRepetida.headers.get('location'), '/cambiar-password');
+  const repetida = await cliente('/cambiar-password');
+  const htmlRepetida = await repetida.text();
+  assert.ok(htmlRepetida.includes(mensajes.PASSWORD_REPETIDA));
+  assert.match(htmlRepetida, /aria-invalid="true"/);
+  assert.match(htmlRepetida, /aria-describedby="[^"]*error-cambio-0/);
+  assert.doesNotMatch(
+    htmlRepetida,
+    /name="(?:nueva|confirmacion)"[^>]*value=/,
+    'Los campos de contraseña no deben volver a llenarse.'
+  );
 
   const cambioEnviado = await enviarCambioDesdeHtml(
     cliente,

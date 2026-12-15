@@ -103,6 +103,7 @@ Además, por ser transversales a estos casos de uso: RF5.3 (bitácora), RF4.2 y 
 - **D12. Desbloqueo manual.** El documento no define un caso de uso para el desbloqueo manual de cuentas; queda propuesto para el Bloque 4.
 - **D13. Contraseña temporal visible en el prototipo.** Se muestra en la pantalla de solicitud exitosa para facilitar las pruebas, salvo que `DEMO_MOSTRAR_PASSWORD=0` en `.env`. Solo se devuelve en el resultado PRG de una sola vez; se guarda hasheada en `usuarios` y en texto claro únicamente en `correos_simulados` (D4), nunca en solicitudes ni en bitácora. En un sistema real se entrega solo por correo (RF4.2).
 - **D14. Inicio público y sesión activa.** El inicio público solo se muestra a usuarios sin sesión. Con sesión activa se redirige al panel correspondiente según el rol; con contraseña temporal pendiente se redirige al cambio obligatorio de contraseña.
+- **D33. Contraseña nueva distinta de la actual (PROPUESTO).** La nueva contraseña no puede ser igual a la actual, en el cambio obligatorio y en el restablecimiento; no se guarda historial; RN-03 no lo exige, es una mejora propuesta.
 
 ## 7. Modelo de datos en repositorio JSON (Bloque 1)
 
@@ -125,12 +126,13 @@ Los datos se guardan en el archivo local `db/datos.json`, que contiene una colec
 | RF1.2, RN-01 | solicitud-rechazada (motivo matrícula) | academusoft.service, solicitud.service |
 | RF1.3 | solicitud-rechazada (motivo cuenta existente) | academusoft.service, solicitud.service |
 | RF1.4, RN-02 | solicitud-exitosa | credenciales.service |
-| RF1.5, RN-03 | solicitud-exitosa, cambiar-password, password-actualizada | password.service, auth.service, auth.controller, bloqueaSiDebeCambiar |
+| RF1.5, RN-03, D33 | solicitud-exitosa, cambiar-password, password-actualizada | password.service, credenciales.service, auth.service, auth.controller, bitacora.service |
 | RF2.3 | iniciar-sesion, panel, panel-administrativo | auth.service, auth.controller, auth.routes |
 | RF2.5, RN-04 | iniciar-sesion, cuenta-bloqueada | auth.service, auth.controller, reglas.js |
 | RF2.6, CU_004, D11 | inicio (aviso), iniciar-sesion (aviso), encabezado (botón de cierre) | auth.controller, controlarActividad |
 | RF4.2, RF4.3 | (sin vista) | correo.service |
 | RF5.3 | (sin vista; se consulta en CU_011) | `agregarBitacora` en src/repositories/datos.js |
+| D33 | cambiar-password, restablecer-contrasena | password.service, recuperacion.service, credenciales.service |
 
 Requisitos del Bloque 2: [docs/requisitos-bloque2.md](./requisitos-bloque2.md).
 Requisitos del Bloque 3: [docs/requisitos-bloque3.md](./requisitos-bloque3.md).

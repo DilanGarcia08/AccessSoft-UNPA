@@ -1,7 +1,5 @@
 // Reglas de negocio centralizadas (RN-02, RN-03, RN-04 del documento DisenoSistemasV2).
 // Si una regla cambia, se cambia SOLO aquí. Ningún otro archivo debe tener estos números escritos a mano.
-require('dotenv').config();
-
 const reglas = {
   // D17 PROPUESTO: requisitos automáticos de admisión para CU_005.
   DOCUMENTOS_REQUERIDOS: [
@@ -14,7 +12,8 @@ const reglas = {
   PUNTAJE_MINIMO_ADMISION: 250,
 
   // Solo prototipo: en un sistema real la contraseña solo se entrega por correo (RF4.2).
-  MOSTRAR_PASSWORD_DEMO: process.env.DEMO_MOSTRAR_PASSWORD !== '0',
+  MOSTRAR_PASSWORD_DEMO:
+    (process.env.DEMO_MOSTRAR_PASSWORD || '').trim() !== '0',
 
   // RN-04: control de intentos fallidos y bloqueo temporizado
   MAX_INTENTOS_FALLIDOS: 3,

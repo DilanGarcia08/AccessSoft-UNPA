@@ -132,13 +132,26 @@ function restablecerPassword(token, nueva, confirmacion, ahora = new Date()) {
     errores.push({ tipo: 'no_coinciden' });
   }
 
+  const tokenHash = hashearToken(token);
+  const recuperacion = datos.buscarRecuperacionPorHash(tokenHash);
+  const usuario = datos.buscarUsuario(recuperacion.usuario);
+  if (
+    usuario?.rol === 'estudiante' &&
+    nuevaTexto.length > 0 &&
+    credenciales.verificar(nuevaTexto, usuario.password_hash)
+  ) {
+    errores.push({ tipo: 'repetida' });
+    bitacora.registrar(
+      'PASSWORD_REPETIDA_RECHAZADA',
+      'sistema',
+      'Se rechazó una contraseña igual a la vigente.'
+    );
+  }
+
   if (errores.length > 0) {
     return { ok: false, errores };
   }
 
-  const tokenHash = hashearToken(token);
-  const recuperacion = datos.buscarRecuperacionPorHash(tokenHash);
-  const usuario = datos.buscarUsuario(recuperacion.usuario);
   if (!usuario || usuario.rol !== 'estudiante') {
     throw new Error('No se encontró la cuenta de estudiante asociada al enlace.');
   }

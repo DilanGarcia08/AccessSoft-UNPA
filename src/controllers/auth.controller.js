@@ -188,6 +188,7 @@ function procesarCambioPassword(req, res) {
   const alertas = [];
   let complejidadInvalida = false;
   let contrasenasNoCoinciden = false;
+  let passwordRepetida = false;
   for (const error of resultado.errores) {
     if (error.tipo === 'complejidad') {
       alertas.push(mensajes.PASSWORD_NO_CUMPLE);
@@ -195,6 +196,9 @@ function procesarCambioPassword(req, res) {
     } else if (error.tipo === 'no_coinciden') {
       alertas.push(mensajes.PASSWORDS_NO_COINCIDEN);
       contrasenasNoCoinciden = true;
+    } else if (error.tipo === 'repetida') {
+      alertas.push(mensajes.PASSWORD_REPETIDA);
+      passwordRepetida = true;
     }
   }
 
@@ -202,8 +206,10 @@ function procesarCambioPassword(req, res) {
   req.session.erroresCambioPassword = {
     alertas,
     alertaIds,
-    nueva: nueva.length === 0 || complejidadInvalida,
+    nueva: nueva.length === 0 || complejidadInvalida || passwordRepetida,
+    nuevaVacia: nueva.length === 0,
     confirmacion: confirmacion.length === 0 || contrasenasNoCoinciden,
+    confirmacionVacia: confirmacion.length === 0,
   };
   return res.redirect(303, '/cambiar-password');
 }

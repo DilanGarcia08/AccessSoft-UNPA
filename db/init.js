@@ -1,5 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
+require('../src/config/env');
 const datos = require('../src/repositories/datos');
 const credenciales = require('../src/services/credenciales.service');
 

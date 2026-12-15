@@ -2,7 +2,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const raizProyecto = path.resolve(__dirname, '..', '..');
-require('dotenv').config({ path: path.join(raizProyecto, '.env') });
 
 const rutaDatos = path.resolve(
   raizProyecto,

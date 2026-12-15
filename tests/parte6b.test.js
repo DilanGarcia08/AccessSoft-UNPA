@@ -8,6 +8,7 @@ const { once } = require('node:events');
 const directorioTemporal = fs.mkdtempSync(
   path.join(os.tmpdir(), 'accesssoft-parte6b-')
 );
+const directorioTrabajoAnterior = process.cwd();
 const variablesAnteriores = {
   DATA_PATH: process.env.DATA_PATH,
   SESSION_SECRET: process.env.SESSION_SECRET,
@@ -16,18 +17,31 @@ const variablesAnteriores = {
 };
 process.env.DATA_PATH = path.join(directorioTemporal, 'datos.json');
 process.env.SESSION_SECRET = 'clave-de-prueba-sesion-parte6b';
-process.env.DEMO_MOSTRAR_PASSWORD = '1';
+process.env.DEMO_MOSTRAR_PASSWORD = '0';
 process.env.NODE_ENV = 'test';
+fs.writeFileSync(
+  path.join(directorioTemporal, '.env'),
+  [
+    `DATA_PATH=${process.env.DATA_PATH.replace(/\\/g, '/')}`,
+    `SESSION_SECRET=${process.env.SESSION_SECRET}`,
+    'NODE_ENV=test',
+    'DEMO_MOSTRAR_PASSWORD=1',
+  ].join('\n')
+);
+process.chdir(directorioTemporal);
+const app = require('../app');
+assert.equal(process.env.DEMO_MOSTRAR_PASSWORD, '1');
 
 const datos = require('../src/repositories/datos');
 const seed = require('../db/seed.json');
 const reglas = require('../src/config/reglas');
 const mensajes = require('../src/config/mensajes');
 const credenciales = require('../src/services/credenciales.service');
-const app = require('../app');
 const server = app.listen(0);
 const servidorListo = once(server, 'listening');
 let urlBase;
+
+assert.equal(reglas.MOSTRAR_PASSWORD_DEMO, true);
 
 // RF2.3 y RF2.4: prepara usuarios para probar recuperación por HTTP.
 function crearUsuario(usuario, password, opciones = {}) {
@@ -167,6 +181,7 @@ test.after(async () => {
   await new Promise((resolve, reject) => {
     server.close((error) => (error ? reject(error) : resolve()));
   });
+  process.chdir(directorioTrabajoAnterior);
   fs.rmSync(directorioTemporal, { recursive: true, force: true });
   for (const [nombre, valor] of Object.entries(variablesAnteriores)) {
     if (valor === undefined) {
@@ -294,7 +309,61 @@ test('contraseña débil mantiene vigente el enlace; una válida se restablece y
   assert.equal(enlaceSigueValido.status, 200);
   assert.equal(enlaceSigueValido.headers.get('referrer-policy'), 'no-referrer');
   assert.equal(enlaceSigueValido.headers.get('cache-control'), 'no-store');
-  assert.match(await enlaceSigueValido.text(), /data-password-requisitos/);
+  const htmlFormulario = await enlaceSigueValido.text();
+  assert.match(htmlFormulario, /data-password-requisitos/);
+  const formularioNuevo = extraerFormulario(htmlFormulario, [
+    'nueva',
+    'confirmacion',
+  ]);
+  const envioNuevo = await enviarFormulario(cliente, formularioNuevo, {
+    nueva: 'Unpa#2026a',
+    confirmacion: 'Unpa#2026a',
+  });
+  assert.equal(envioNuevo.status, 303);
+  assert.equal(envioNuevo.headers.get('location'), '/contrasena-restablecida');
+});
+
+test('la contraseña actual muestra PASSWORD_REPETIDA y deja disponible el enlace', async () => {
+  const cliente = crearCliente();
+  await solicitarEnlace(cliente, 'cmejia@unpa.edu.co');
+  const { ruta } = await obtenerEnlaceDemo(cliente);
+  const formulario = extraerFormulario(
+    await (await cliente(ruta)).text(),
+    ['nueva', 'confirmacion']
+  );
+  const envioRepetido = await enviarFormulario(cliente, formulario, {
+    nueva: 'Cmejia#2026',
+    confirmacion: 'Cmejia#2026',
+  });
+  assert.equal(envioRepetido.status, 303);
+  assert.equal(envioRepetido.headers.get('location'), ruta);
+
+  const respuestaRepetida = await cliente(ruta);
+  const htmlRepetida = await respuestaRepetida.text();
+  assert.ok(htmlRepetida.includes(mensajes.PASSWORD_REPETIDA));
+  assert.match(htmlRepetida, /aria-invalid="true"/);
+  assert.match(htmlRepetida, /aria-describedby="[^"]*errores-password/);
+  assert.doesNotMatch(
+    htmlRepetida,
+    /name="(?:nueva|confirmacion)"[^>]*value=/,
+    'Los campos de contraseña no deben volver a llenarse.'
+  );
+
+  const enlaceSigueValido = await cliente(ruta);
+  assert.equal(enlaceSigueValido.status, 200);
+  assert.equal(enlaceSigueValido.headers.get('cache-control'), 'no-store');
+  const htmlEnlaceValido = await enlaceSigueValido.text();
+  assert.match(htmlEnlaceValido, /data-password-requisitos/);
+  const formularioNuevo = extraerFormulario(htmlEnlaceValido, [
+    'nueva',
+    'confirmacion',
+  ]);
+  const envioNuevo = await enviarFormulario(cliente, formularioNuevo, {
+    nueva: 'Unpa#2026a',
+    confirmacion: 'Unpa#2026a',
+  });
+  assert.equal(envioNuevo.status, 303);
+  assert.equal(envioNuevo.headers.get('location'), '/contrasena-restablecida');
 });
 
 test('una contraseña válida completa el PRG y el token usado queda expirado', async () => {

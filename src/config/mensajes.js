@@ -151,6 +151,8 @@ const mensajes = {
   CAMBIO_OBLIGATORIO: 'Tu contraseña es temporal. Debes cambiarla para continuar.',
   PASSWORD_NO_CUMPLE: 'La contraseña no cumple los requisitos de complejidad.',
   PASSWORDS_NO_COINCIDEN: 'Las contraseñas no coinciden.',
+  // PROPUESTO: evitar reutilizar la contraseña vigente (RN-03, RF1.5 y RF2.4).
+  PASSWORD_REPETIDA: 'La nueva contraseña no puede ser igual a la anterior. Elige una diferente.',
   PASSWORD_ACTUALIZADA: 'Contraseña actualizada correctamente.',
   APOYO_PASSWORD_ACTUALIZADA: 'Ya puedes acceder a tu panel en AccessSoft UNPA.',
   // RF4.2 y RF4.3: contenido del correo simulado con las credenciales temporales.

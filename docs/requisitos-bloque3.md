@@ -39,6 +39,7 @@ Reglas relacionadas (texto del documento):
 - **D30. Correo.** El enlace se «envía» con el correo simulado (D4). En modo demo (el mismo interruptor `DEMO_MOSTRAR_PASSWORD` de D13) el enlace también se muestra en pantalla para no abrir el archivo de datos; con el interruptor en 0 solo queda en el correo simulado. Tras restablecer, se envía otro correo simulado de confirmación.
 - **D31. Enlace.** `/restablecer-contrasena/<token>`. La página no debe enviar el token por la cabecera Referer (`Referrer-Policy: no-referrer`) ni dejarse en caché.
 - **D32. Eventos de bitácora (sin datos personales ni el token):** `RECUPERACION_SOLICITADA`, `RECUPERACION_CUENTA_NO_EXISTE`, `RECUPERACION_ENLACE_EXPIRADO`, `PASSWORD_RESTABLECIDA`.
+- **D33. Contraseña nueva distinta de la actual (PROPUESTO).** La nueva contraseña no puede ser igual a la actual, en el cambio obligatorio y en el restablecimiento; no se guarda historial; RN-03 no lo exige, es una mejora propuesta.
 
 ## 5. Modelo de datos (adiciones)
 
@@ -63,3 +64,4 @@ Se reutilizan: `DATOS_OBLIGATORIOS`, `PASSWORD_NO_CUMPLE`, `PASSWORDS_NO_COINCID
 | RF2.4 (pasos 4 y 5) | `GET/POST /restablecer-contrasena/:token`, `GET /contrasena-restablecida` | `recuperacion.controller`, `recuperacion.routes`, `recuperacion.service` |
 | RF2.4 (enlace expirado) | `GET /restablecer-contrasena/:token` → `enlace-expirado` | `recuperacion.controller`, `recuperacion.routes`, `recuperacion.service` |
 | RN-03 (temporal vencida) | `iniciar-sesion` → `GET /recuperar-contrasena` | `auth.controller`, `recuperacion.controller`, `recuperacion.service` |
+| D33 (contraseña igual a la actual) | `cambiar-password`, `restablecer-contrasena` | `password.service`, `recuperacion.service`, `credenciales.service` |

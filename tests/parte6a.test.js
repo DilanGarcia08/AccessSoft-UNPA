@@ -263,6 +263,48 @@ test('errores de contraseña no consumen el token y detallan los casos solicitad
   assert.equal(datos.obtenerDatos().recuperaciones[0].usado, false);
 });
 
+test('una contraseña actual se rechaza sin consumir el token y una distinta sí funciona', () => {
+  const token = extraerToken(
+    recuperacion.solicitarRecuperacion('cmejia@unpa.edu.co')
+  );
+  const hashActual = datos.buscarUsuario('cmejia').password_hash;
+  const repetida = recuperacion.restablecerPassword(
+    token,
+    'Cmejia#2026',
+    'Cmejia#2026'
+  );
+
+  assert.deepEqual(repetida, {
+    ok: false,
+    errores: [{ tipo: 'repetida' }],
+  });
+  assert.deepEqual(recuperacion.validarToken(token), { ok: true });
+  assert.equal(datos.obtenerDatos().recuperaciones[0].usado, false);
+  assert.equal(datos.buscarUsuario('cmejia').password_hash, hashActual);
+  const evento = datos.obtenerDatos().bitacora.find(
+    (registro) => registro.evento === 'PASSWORD_REPETIDA_RECHAZADA'
+  );
+  assert.ok(evento);
+  assert.equal(evento.actor, 'sistema');
+  assert.doesNotMatch(JSON.stringify(evento), /Cmejia#2026|cmejia|token/i);
+
+  assert.deepEqual(
+    recuperacion.restablecerPassword(
+      token,
+      'Unpa#2026a',
+      'Unpa#2026a'
+    ),
+    { ok: true }
+  );
+  assert.equal(
+    credenciales.verificar(
+      'Unpa#2026a',
+      datos.buscarUsuario('cmejia').password_hash
+    ),
+    true
+  );
+});
+
 test('restablecer permite entrar con la nueva contraseña y rechaza la anterior', () => {
   const token = extraerToken(
     recuperacion.solicitarRecuperacion('cmejia@unpa.edu.co')
