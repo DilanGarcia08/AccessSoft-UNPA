@@ -53,6 +53,20 @@ function inicializar() {
     fecha_bloqueos: null,
     bloqueo_manual: 0,
   });
+  datos.guardarUsuario({
+    usuario: 'personal',
+    password_hash: credenciales.hashear('Personal#2026a'),
+    rol: 'personal',
+    numero_documento: null,
+    estado: 'Activo',
+    debe_cambiar_password: 0,
+    password_temporal_vence: null,
+    intentos_fallidos: 0,
+    bloqueado_hasta: null,
+    bloqueos_hoy: 0,
+    fecha_bloqueos: null,
+    bloqueo_manual: 0,
+  });
 
   const colecciones = datos.obtenerDatos();
   for (const [seccion, registros] of Object.entries(colecciones)) {

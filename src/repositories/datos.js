@@ -134,11 +134,27 @@ function buscarEstudiantePorDocumentoRecuperacion(numero) {
   return estudiante ? { ...estudiante } : null;
 }
 
+// RF3.5 y D4A-9: busca el perfil de estudiante asociado al documento de la cuenta.
+function buscarEstudiantePorNumeroDocumento(numero) {
+  const estudiante = leerDatos().estudiantes.find(
+    (registro) => registro.numero_documento === numero
+  );
+  return estudiante ? { ...estudiante } : null;
+}
+
 // RF2.2 y RF3.3: busca el registro simulado de Admisiones por documento.
 function buscarAspirante(tipo, numero) {
   const aspirante = leerDatos().aspirantes.find(
     (registro) =>
       registro.tipo_documento === tipo && registro.numero_documento === numero
+  );
+  return aspirante ? { ...aspirante } : null;
+}
+
+// RF5.5 y D4A-2: busca un aspirante por su documento, que es lo guardado en la solicitud.
+function buscarAspirantePorNumeroDocumento(numero) {
+  const aspirante = leerDatos().aspirantes.find(
+    (registro) => registro.numero_documento === numero
   );
   return aspirante ? { ...aspirante } : null;
 }
@@ -149,6 +165,11 @@ function buscarUsuario(usuario) {
     (registro) => registro.usuario === usuario
   );
   return cuenta ? { ...cuenta } : null;
+}
+
+// RF5.1 y D4A-9: lista copias de las cuentas sin permitir mutar el repositorio en memoria.
+function listarUsuarios() {
+  return leerDatos().usuarios.map((cuenta) => ({ ...cuenta }));
 }
 
 // RF1.3: busca la cuenta asociada al número de documento.
@@ -214,6 +235,51 @@ function guardarUsuario(usuario) {
   return { ...guardado };
 }
 
+// RF3.5 y D4A-5: agrega el perfil del aspirante aprobado a estudiantes.
+function guardarEstudiante(estudiante) {
+  if (
+    !estudiante ||
+    typeof estudiante.tipo_documento !== 'string' ||
+    typeof estudiante.numero_documento !== 'string' ||
+    !estudiante.numero_documento
+  ) {
+    throw new TypeError('El perfil requiere tipo y número de documento.');
+  }
+
+  const datos = leerDatos();
+  const indice = Number.isSafeInteger(estudiante.id)
+    ? datos.estudiantes.findIndex((registro) => registro.id === estudiante.id)
+    : -1;
+
+  if (Number.isSafeInteger(estudiante.id) && indice === -1) {
+    throw new Error('No se encontró el perfil de estudiante que se iba a actualizar.');
+  }
+
+  const colisionDocumento = datos.estudiantes.some(
+    (registro, posicion) =>
+      posicion !== indice &&
+      registro.numero_documento === estudiante.numero_documento
+  );
+  if (colisionDocumento) {
+    throw new Error('Ya existe un perfil asociado al documento.');
+  }
+
+  const guardado = {
+    ...estudiante,
+    id:
+      indice === -1
+        ? Math.max(0, ...datos.estudiantes.map((registro) => registro.id || 0)) + 1
+        : estudiante.id,
+  };
+  if (indice === -1) {
+    datos.estudiantes.push(guardado);
+  } else {
+    datos.estudiantes[indice] = guardado;
+  }
+  guardarDatos(datos);
+  return { ...guardado };
+}
+
 // RF1.1 y D8: calcula el siguiente radicado sin modificar las colecciones.
 function siguienteRadicado(anio) {
   const anioTexto = String(anio);
@@ -275,6 +341,43 @@ function guardarSolicitud(solicitud) {
   datos.solicitudes.push(guardada);
   guardarDatos(datos);
   return { ...guardada };
+}
+
+// RF5.5 y D4A-2: devuelve copias de todas las solicitudes para los filtros de gestión.
+function listarSolicitudes() {
+  return leerDatos().solicitudes.map((solicitud) => structuredClone(solicitud));
+}
+
+// RF5.5 y D4A-3: localiza una solicitud sin exponer referencias mutables.
+function buscarSolicitudPorRadicado(radicado) {
+  const solicitud = leerDatos().solicitudes.find(
+    (registro) => registro.radicado === radicado
+  );
+  return solicitud ? structuredClone(solicitud) : null;
+}
+
+// RF5.5 y D4A-4: reemplaza una solicitud existente conservando su identificador.
+function actualizarSolicitud(solicitud) {
+  if (!solicitud || typeof solicitud.radicado !== 'string') {
+    throw new TypeError('La solicitud requiere un radicado.');
+  }
+
+  const datos = leerDatos();
+  const indice = datos.solicitudes.findIndex(
+    (registro) => registro.radicado === solicitud.radicado
+  );
+  if (indice === -1) {
+    throw new Error('No se encontró la solicitud que se iba a actualizar.');
+  }
+
+  const actualizada = {
+    ...datos.solicitudes[indice],
+    ...structuredClone(solicitud),
+    id: datos.solicitudes[indice].id,
+  };
+  datos.solicitudes[indice] = actualizada;
+  guardarDatos(datos);
+  return structuredClone(actualizada);
 }
 
 // RF3.6: lista únicamente las solicitudes del documento indicado, de más reciente a más antigua.
@@ -411,13 +514,20 @@ module.exports = {
   buscarEstudiante,
   buscarEstudiantePorCorreo,
   buscarEstudiantePorDocumentoRecuperacion,
+  buscarEstudiantePorNumeroDocumento,
   buscarAspirante,
+  buscarAspirantePorNumeroDocumento,
   buscarUsuario,
+  listarUsuarios,
   usuarioPorDocumento,
   usuarioPorId,
   guardarUsuario,
+  guardarEstudiante,
   siguienteRadicado,
   guardarSolicitud,
+  listarSolicitudes,
+  buscarSolicitudPorRadicado,
+  actualizarSolicitud,
   listarSolicitudesPorDocumento,
   guardarCorreo,
   guardarRecuperacion,

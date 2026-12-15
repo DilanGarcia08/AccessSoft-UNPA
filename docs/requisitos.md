@@ -136,3 +136,4 @@ Los datos se guardan en el archivo local `db/datos.json`, que contiene una colec
 
 Requisitos del Bloque 2: [docs/requisitos-bloque2.md](./requisitos-bloque2.md).
 Requisitos del Bloque 3: [docs/requisitos-bloque3.md](./requisitos-bloque3.md).
+Requisitos del Bloque 4A: [docs/requisitos-bloque4a.md](./requisitos-bloque4a.md).

@@ -13,7 +13,7 @@ function enviar(destinatario, asunto, cuerpo) {
     });
 
     return { ok: true };
-  } catch (error) {
+  } catch {
     datos.guardarCorreo({
       destinatario,
       asunto,
@@ -23,7 +23,7 @@ function enviar(destinatario, asunto, cuerpo) {
     bitacora.registrar(
       'Correo fallido',
       'sistema',
-      `No se pudo enviar correo a ${destinatario}: ${error.message}`
+      'No se pudo completar el envío simulado.'
     );
 
     return { ok: false };

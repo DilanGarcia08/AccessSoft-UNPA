@@ -10,6 +10,8 @@ const reglas = {
   // D19 PROPUESTO: los adjuntos de CU_005 solo se procesan en memoria.
   TAMANO_MAXIMO_DOCUMENTO_BYTES: 5 * 1024 * 1024,
   PUNTAJE_MINIMO_ADMISION: 250,
+  // D4A-4 PROPUESTO: longitud máxima de las observaciones de gestión.
+  MAX_OBSERVACIONES_CARACTERES: 500,
 
   // Solo prototipo: en un sistema real la contraseña solo se entrega por correo (RF4.2).
   MOSTRAR_PASSWORD_DEMO:

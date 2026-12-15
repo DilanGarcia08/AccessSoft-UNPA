@@ -29,3 +29,4 @@ Estas credenciales son únicamente para desarrollo local:
 |---|---|---|
 | `cmejia` | `Cmejia#2026` | Estudiante |
 | `admin` | `Admin#2026a` | Administrador |
+| `personal` | `Personal#2026a` | Personal autorizado |

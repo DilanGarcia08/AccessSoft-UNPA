@@ -155,6 +155,30 @@ const mensajes = {
   PASSWORD_REPETIDA: 'La nueva contraseña no puede ser igual a la anterior. Elige una diferente.',
   PASSWORD_ACTUALIZADA: 'Contraseña actualizada correctamente.',
   APOYO_PASSWORD_ACTUALIZADA: 'Ya puedes acceder a tu panel en AccessSoft UNPA.',
+  // PROPUESTO: mensajes del CU_007 y del desbloqueo manual (D4A-1 a D4A-9).
+  SOLICITUD_APROBADA_OK: 'Solicitud aprobada. Se creó el perfil del estudiante y se enviaron las credenciales temporales al correo registrado.',
+  SOLICITUD_RECHAZADA_OK: 'Solicitud rechazada. Se notificó al aspirante.',
+  SOLICITUD_PENDIENTE_OK: 'La solicitud quedó pendiente. Se notificó al aspirante la información adicional requerida.',
+  OBSERVACION_OBLIGATORIA: 'Escribe las observaciones para rechazar la solicitud o dejarla pendiente.',
+  OBSERVACION_LARGA: 'Las observaciones no pueden superar los 500 caracteres.',
+  SOLICITUD_YA_GESTIONADA: 'Esta solicitud ya fue gestionada y no admite más cambios.',
+  SIN_SOLICITUDES_GESTION: 'No hay solicitudes en este estado.',
+  CORREO_DECISION_FALLIDO: 'La decisión se registró, pero no pudimos enviar el correo al aspirante.',
+  ACCESO_DENEGADO: 'No tienes permisos para acceder a esta sección.',
+  CUENTA_DESBLOQUEADA: 'La cuenta fue desbloqueada correctamente.',
+  SIN_CUENTAS_BLOQUEADAS: 'No hay cuentas bloqueadas en este momento.',
+  asuntoDecision: (radicado, estado) =>
+    `Actualización de solicitud ${radicado}: ${estado}`,
+  cuerpoDecision: (estado, observaciones) =>
+    [
+      `El estado de tu solicitud es: ${estado}.`,
+      observaciones ? `Observaciones: ${observaciones}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n'),
+  ASUNTO_CUENTA_DESBLOQUEADA: 'Aviso de desbloqueo de cuenta',
+  AVISO_CUENTA_DESBLOQUEADA:
+    'Tu cuenta fue desbloqueada. Ya puedes iniciar sesión.',
   // RF4.2 y RF4.3: contenido del correo simulado con las credenciales temporales.
   ASUNTO_CREDENCIALES: 'Credenciales de acceso a Academusoft',
   cuerpoCredenciales: (usuario, passwordTemporal, venceEn) =>
