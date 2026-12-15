@@ -7,9 +7,13 @@ const {
   fechaEnRango,
   paginar,
 } = require('./consultas.util');
+const {
+  tipoSolicitudValido,
+  tipoSolicitudConocido,
+  resolverPrograma,
+} = require('./filtros-solicitudes.util');
 
 const ROLES_AUTORIZADOS = new Set(['personal', 'administrador']);
-const TIPOS_SOLICITUD = new Set(['Ingreso', 'Cuenta']);
 
 // RF5.1 y D4B-2: registra accesos no autorizados sin datos personales.
 function accesoDenegado(actor) {
@@ -89,7 +93,7 @@ function consultarSolicitudes(actor, filtros = {}, pagina = 1) {
 
   const solicitudes = datos
     .listarSolicitudes()
-    .filter((solicitud) => TIPOS_SOLICITUD.has(solicitud.tipo));
+    .filter((solicitud) => tipoSolicitudConocido(solicitud.tipo));
   const programas = datos.listarProgramas();
   const estadosDisponibles = [
     ...new Set(
@@ -100,26 +104,21 @@ function consultarSolicitudes(actor, filtros = {}, pagina = 1) {
   ].sort((a, b) => a.localeCompare(b, 'es'));
   const estado = textoFiltro(filtrosEntrada.estado);
   const tipo = textoFiltro(filtrosEntrada.tipo);
-  const programaEntrada = filtrosEntrada.programa;
-  const programaTexto =
-    programaEntrada == null ? '' : String(programaEntrada).trim();
-  let programaId = null;
 
   if (
     (estado && !estadosDisponibles.includes(estado)) ||
-    (tipo && !TIPOS_SOLICITUD.has(tipo))
+    !tipoSolicitudValido(tipo)
   ) {
     return { ok: false, tipo: 'filtro_invalido' };
   }
-  if (programaTexto) {
-    programaId = Number(programaTexto);
-    if (
-      !Number.isSafeInteger(programaId) ||
-      !programas.some((programa) => programa.id === programaId)
-    ) {
-      return { ok: false, tipo: 'filtro_invalido' };
-    }
+  const programa = resolverPrograma(
+    filtrosEntrada.programa,
+    programas
+  );
+  if (!programa.ok) {
+    return { ok: false, tipo: 'filtro_invalido' };
   }
+  const programaId = programa.id;
 
   const texto = academusoft.normalizarTexto(textoFiltro(filtrosEntrada.texto));
   const textoDocumento = texto.replace(/[.\s]/g, '');
@@ -128,7 +127,7 @@ function consultarSolicitudes(actor, filtros = {}, pagina = 1) {
     hasta: rango.hasta,
     estado,
     tipo,
-    programa: programaId == null ? '' : String(programaId),
+    programa: programa.valor,
     texto,
   };
   const filasFiltradas = solicitudes

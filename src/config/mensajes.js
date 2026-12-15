@@ -295,6 +295,12 @@ const mensajes = {
   SIN_DATOS_REPORTE:
     'No hay solicitudes para generar el reporte con los criterios indicados.',
   REPORTE_TIPO_INVALIDO: 'Selecciona un tipo de reporte válido.',
+  // PROPUESTO: nombres legibles de reportes de CU_010 (D4C-13).
+  NOMBRES_REPORTES: {
+    estados: 'Solicitudes por estado',
+    volumen: 'Volumen por período',
+    tiempos: 'Tiempos de respuesta',
+  },
   asuntoDecision: (radicado, estado) =>
     `Actualización de solicitud ${radicado}: ${estado}`,
   cuerpoDecision: (estado, observaciones) =>
