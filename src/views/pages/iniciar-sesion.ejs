@@ -18,6 +18,11 @@
           mensaje: estado.alerta || null,
           id: 'alerta-login'
         }) %>
+        <% if (estado.enlaceRecuperacion) { %>
+          <p class="enlace-apoyo enlace-apoyo--alerta">
+            <a href="/recuperar-contrasena"><%= mensajes.ENLACE_OLVIDO_CONTRASENA %></a>
+          </p>
+        <% } %>
         <%- include('../partials/alerta', {
           tipo: estado.advertencia ? 'advertencia' : null,
           mensaje: estado.advertencia || null

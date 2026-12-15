@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1F4E8C">
+    <title><%= mensajes.TITULO_RECUPERAR_CONTRASENA %> | AccessSoft UNPA</title>
+    <link rel="stylesheet" href="/css/estilos.css">
+  </head>
+  <body>
+    <%- include('../partials/encabezado') %>
+
+    <main class="contenedor contenido contenido--pendiente">
+      <section class="panel panel--pendiente" aria-labelledby="titulo-recuperacion-enviada">
+        <h1 id="titulo-recuperacion-enviada"><%= mensajes.TITULO_RECUPERAR_CONTRASENA %></h1>
+        <%- include('../partials/alerta', {
+          tipo: 'exito',
+          mensaje: mensajes.RECUPERACION_ENVIADA
+        }) %>
+        <% if (!resultado.correoEnviado) { %>
+          <%- include('../partials/alerta', {
+            tipo: 'advertencia',
+            mensaje: mensajes.CORREO_FALLIDO
+          }) %>
+        <% } %>
+        <% if (resultado.enlace) { %>
+          <section class="enlace-recuperacion-demo" aria-labelledby="titulo-enlace-demo">
+            <h2 id="titulo-enlace-demo"><%= mensajes.TITULO_ENLACE_DEMO %></h2>
+            <p><a href="<%= resultado.enlace %>"><%= resultado.enlace %></a></p>
+            <p><%= mensajes.NOTA_ENLACE_RECUPERACION_DEMO %></p>
+          </section>
+        <% } %>
+        <a class="boton" href="/iniciar-sesion"><%= mensajes.BOTON_VOLVER_INICIAR_SESION %></a>
+      </section>
+    </main>
+
+    <%- include('../partials/pie') %>
+  </body>
+</html>

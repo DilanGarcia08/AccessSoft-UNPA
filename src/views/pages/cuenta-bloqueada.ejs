@@ -26,6 +26,11 @@
         <% } %>
         <p><%= notaBloqueos %></p>
         <a class="boton" href="/iniciar-sesion"><%= mensajes.BOTON_INICIAR_SESION %></a>
+        <% if (recuperacionDisponible) { %>
+          <p class="enlace-apoyo">
+            <a href="/recuperar-contrasena"><%= mensajes.ENLACE_OLVIDO_CONTRASENA %></a>
+          </p>
+        <% } %>
       </section>
     </main>
 

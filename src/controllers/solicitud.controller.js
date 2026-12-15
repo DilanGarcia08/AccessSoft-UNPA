@@ -107,16 +107,8 @@ function mostrarResultado(req, res) {
   throw new Error('Se recibió un resultado de solicitud no reconocido.');
 }
 
-// RF2.4: mantiene el marcador del Bloque 3 para recuperación de contraseña.
-function mostrarRecuperacionPendiente(req, res) {
-  res.render('pages/pendiente', {
-    mensaje: mensajes.pendienteBloque(3),
-  });
-}
-
 module.exports = {
   mostrarFormulario,
   procesarSolicitud,
   mostrarResultado,
-  mostrarRecuperacionPendiente,
 };

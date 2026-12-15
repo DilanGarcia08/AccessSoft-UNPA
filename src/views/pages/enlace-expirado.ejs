@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1F4E8C">
+    <title><%= mensajes.TITULO_ENLACE_EXPIRADO %> | AccessSoft UNPA</title>
+    <link rel="stylesheet" href="/css/estilos.css">
+  </head>
+  <body>
+    <%- include('../partials/encabezado') %>
+
+    <main class="contenedor contenido contenido--pendiente">
+      <section class="panel panel--pendiente" aria-labelledby="titulo-enlace-expirado">
+        <h1 id="titulo-enlace-expirado"><%= mensajes.TITULO_ENLACE_EXPIRADO %></h1>
+        <%- include('../partials/alerta', {
+          tipo: 'error',
+          mensaje: mensajes.ENLACE_EXPIRADO
+        }) %>
+        <div class="acciones">
+          <a class="boton" href="/recuperar-contrasena"><%= mensajes.BOTON_SOLICITAR_NUEVO_ENLACE %></a>
+          <a class="boton boton--secundario" href="/"><%= mensajes.BOTON_IR_INICIO %></a>
+        </div>
+      </section>
+    </main>
+
+    <%- include('../partials/pie') %>
+  </body>
+</html>

@@ -372,6 +372,40 @@ h1 {
   font-weight: 700;
 }
 
+.lista-errores {
+  margin: 0 0 1.5rem;
+  padding: 0.85rem 1rem 0.85rem 2.25rem;
+  background: #FCEDEA;
+  border: 1px solid var(--color-error);
+  border-radius: 0.4rem;
+  color: #8F1D17;
+  font-weight: 600;
+}
+
+.lista-errores ul {
+  margin-block: 0.4rem;
+}
+
+.enlace-recuperacion-demo {
+  margin-block: 1.5rem;
+  padding: 1rem;
+  background: #EAF1F8;
+  border: 1px solid #173F70;
+  border-radius: 0.4rem;
+  overflow-wrap: anywhere;
+}
+
+.enlace-recuperacion-demo h2 {
+  margin-bottom: 0.5rem;
+  color: var(--color-azul-marino);
+  font-size: 1.1rem;
+}
+
+.enlace-recuperacion-demo p:last-child {
+  margin-bottom: 0;
+  color: var(--color-texto-secundario);
+}
+
 .acciones {
   display: flex;
   flex-wrap: wrap;

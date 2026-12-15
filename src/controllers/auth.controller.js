@@ -138,6 +138,7 @@ function mostrarCuentaBloqueada(req, res) {
     alerta: manual ? mensajes.BLOQUEO_ADMINISTRADOR : mensajes.BLOQUEO,
     horaDesbloqueo,
     notaBloqueos: mensajes.NOTA_BLOQUEOS_DIA,
+    recuperacionDisponible: !manual,
   });
 }
 

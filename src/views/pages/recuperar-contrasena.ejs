@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1F4E8C">
+    <title><%= mensajes.TITULO_RECUPERAR_CONTRASENA %> | AccessSoft UNPA</title>
+    <link rel="stylesheet" href="/css/estilos.css">
+  </head>
+  <body>
+    <%- include('../partials/encabezado') %>
+
+    <main class="contenedor contenido">
+      <section class="panel panel--formulario" aria-labelledby="titulo-recuperacion">
+        <h1 id="titulo-recuperacion"><%= mensajes.TITULO_RECUPERAR_CONTRASENA %></h1>
+        <%- include('../partials/alerta', {
+          tipo: alerta ? 'error' : null,
+          mensaje: alerta,
+          id: 'alerta-recuperacion'
+        }) %>
+
+        <form class="formulario formulario--una-columna" action="/recuperar-contrasena" method="post" novalidate>
+          <div class="campo">
+            <label for="identificador"><%= mensajes.LABEL_IDENTIFICADOR_RECUPERACION %></label>
+            <input
+              id="identificador"
+              name="identificador"
+              type="text"
+              autocomplete="username"
+              value="<%= identificador %>"
+              required
+              aria-invalid="<%= campoObligatorio ? 'true' : 'false' %>"
+              aria-describedby="ayuda-identificador<%= campoObligatorio ? ' error-identificador' : '' %><%= alerta ? ' alerta-recuperacion' : '' %>"
+            >
+            <p class="campo__ayuda" id="ayuda-identificador"><%= mensajes.AYUDA_IDENTIFICADOR_RECUPERACION %></p>
+            <% if (campoObligatorio) { %>
+              <p class="campo__error" id="error-identificador" role="alert"><%= mensajes.CAMPO_OBLIGATORIO %></p>
+            <% } %>
+          </div>
+
+          <div class="acciones formulario__acciones">
+            <button class="boton" type="submit"><%= mensajes.BOTON_ENVIAR_ENLACE %></button>
+            <a class="boton boton--secundario" href="/iniciar-sesion"><%= mensajes.BOTON_CANCELAR %></a>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <%- include('../partials/pie') %>
+  </body>
+</html>

@@ -59,7 +59,7 @@ Se reutilizan: `DATOS_OBLIGATORIOS`, `PASSWORD_NO_CUMPLE`, `PASSWORDS_NO_COINCID
 
 | Requisito | Vista | Servicio / archivo |
 |---|---|---|
-| RF2.4 (pasos 1 a 3) | recuperar-contrasena, recuperacion-enviada | recuperacion.service |
-| RF2.4 (pasos 4 y 5) | restablecer-contrasena, contrasena-restablecida | recuperacion.service, password.service |
-| RF2.4 (enlace expirado) | enlace-expirado | recuperacion.service |
-| RN-03 (temporal vencida) | iniciar-sesion → recuperar | auth.service, recuperacion.service |
+| RF2.4 (pasos 1 a 3) | `GET/POST /recuperar-contrasena`, `GET /recuperar-contrasena/enviado` | `recuperacion.controller`, `recuperacion.routes`, `recuperacion.service` |
+| RF2.4 (pasos 4 y 5) | `GET/POST /restablecer-contrasena/:token`, `GET /contrasena-restablecida` | `recuperacion.controller`, `recuperacion.routes`, `recuperacion.service` |
+| RF2.4 (enlace expirado) | `GET /restablecer-contrasena/:token` → `enlace-expirado` | `recuperacion.controller`, `recuperacion.routes`, `recuperacion.service` |
+| RN-03 (temporal vencida) | `iniciar-sesion` → `GET /recuperar-contrasena` | `auth.controller`, `recuperacion.controller`, `recuperacion.service` |

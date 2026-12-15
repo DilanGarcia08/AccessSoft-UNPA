@@ -50,6 +50,11 @@ function controlarActividad(req, res, next) {
 
 // RN-03: no permite usar funcionalidades mientras se requiera cambiar la clave temporal.
 function bloqueaSiDebeCambiar(req, res, next) {
+  const rutaRecuperacionPublica =
+    req.path === '/recuperar-contrasena' ||
+    req.path.startsWith('/recuperar-contrasena/') ||
+    req.path.startsWith('/restablecer-contrasena/') ||
+    req.path === '/contrasena-restablecida';
   const rutaPublicaConRedireccion =
     req.method === 'GET' &&
     ['/', '/iniciar-sesion', '/solicitar-cuenta'].includes(req.path);
@@ -57,6 +62,7 @@ function bloqueaSiDebeCambiar(req, res, next) {
   if (
     req.session.usuario &&
     req.session.debeCambiarPassword &&
+    !rutaRecuperacionPublica &&
     !rutaPublicaConRedireccion &&
     req.path !== '/cambiar-password' &&
     req.path !== '/cerrar-sesion'

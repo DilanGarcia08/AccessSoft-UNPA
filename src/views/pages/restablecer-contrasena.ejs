@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1F4E8C">
+    <title><%= mensajes.TITULO_RESTABLECER_CONTRASENA %> | AccessSoft UNPA</title>
+    <link rel="stylesheet" href="/css/estilos.css">
+    <script src="/js/requisitos-password.js" defer></script>
+  </head>
+  <body>
+    <%- include('../partials/encabezado') %>
+
+    <main class="contenedor contenido">
+      <section class="panel panel--formulario" aria-labelledby="titulo-restablecer">
+        <h1 id="titulo-restablecer"><%= mensajes.TITULO_RESTABLECER_CONTRASENA %></h1>
+        <% if (errores.alertaCampos || errores.complejidad || errores.contrasenasNoCoinciden) { %>
+          <ul class="lista-errores" id="errores-password" role="alert" aria-live="assertive">
+            <% if (errores.alertaCampos) { %>
+              <li><%= mensajes.CAMPO_OBLIGATORIO %></li>
+            <% } %>
+            <% if (errores.complejidad) { %>
+              <li>
+                <%= mensajes.PASSWORD_NO_CUMPLE %>
+                <ul>
+                  <% errores.requisitosFaltantes.forEach((requisito) => { %>
+                    <li><%= requisito %></li>
+                  <% }) %>
+                </ul>
+              </li>
+            <% } %>
+            <% if (errores.contrasenasNoCoinciden) { %>
+              <li><%= mensajes.PASSWORDS_NO_COINCIDEN %></li>
+            <% } %>
+          </ul>
+        <% } %>
+
+        <form class="formulario formulario--una-columna" action="<%= accion %>" method="post" novalidate>
+          <div class="campo">
+            <label for="nueva"><%= mensajes.LABEL_PASSWORD_NUEVA %></label>
+            <input
+              id="nueva"
+              name="nueva"
+              type="password"
+              autocomplete="new-password"
+              required
+              aria-invalid="<%= errores.nueva ? 'true' : 'false' %>"
+              aria-describedby="ayuda-nueva<%= errores.nueva ? ' error-nueva' : '' %><%= errores.alertaCampos || errores.complejidad || errores.contrasenasNoCoinciden ? ' errores-password' : '' %>"
+              data-password-requisitos
+            >
+            <p class="campo__ayuda" id="ayuda-nueva"><%= mensajes.AYUDA_PASSWORD_NUEVA %></p>
+            <% if (errores.nueva && errores.alertaCampos) { %>
+              <p class="campo__error" id="error-nueva" role="alert"><%= mensajes.CAMPO_OBLIGATORIO %></p>
+            <% } %>
+          </div>
+
+          <div class="campo">
+            <label for="confirmacion"><%= mensajes.LABEL_PASSWORD_CONFIRMACION %></label>
+            <input
+              id="confirmacion"
+              name="confirmacion"
+              type="password"
+              autocomplete="new-password"
+              required
+              aria-invalid="<%= errores.confirmacion ? 'true' : 'false' %>"
+              aria-describedby="ayuda-confirmacion<%= errores.confirmacion && errores.alertaCampos ? ' error-confirmacion' : '' %><%= errores.alertaCampos || errores.complejidad || errores.contrasenasNoCoinciden ? ' errores-password' : '' %>"
+            >
+            <p class="campo__ayuda" id="ayuda-confirmacion"><%= mensajes.AYUDA_PASSWORD_CONFIRMACION %></p>
+            <% if (errores.confirmacion && errores.alertaCampos) { %>
+              <p class="campo__error" id="error-confirmacion" role="alert"><%= mensajes.CAMPO_OBLIGATORIO %></p>
+            <% } %>
+          </div>
+
+          <ul
+            class="lista-requisitos"
+            aria-label="<%= mensajes.TITULO_RESTABLECER_CONTRASENA %>"
+            aria-live="polite"
+            data-requisitos-password
+            data-caracteres="<%= reglas.PASSWORD_CARACTERES_ESPECIALES %>"
+            data-texto-cumple="<%= mensajes.PASSWORD_CUMPLE %>"
+            data-texto-falta="<%= mensajes.PASSWORD_FALTA %>"
+          >
+            <li class="requisito" data-requisito="longitud" data-minimo="<%= reglas.PASSWORD_MIN_LONGITUD %>">
+              <span class="requisito__icono" aria-hidden="true">○</span>
+              <span><%= mensajes.PASSWORD_REQUISITO_LONGITUD(reglas.PASSWORD_MIN_LONGITUD) %>: <strong data-estado-requisito><%= mensajes.PASSWORD_FALTA %></strong></span>
+            </li>
+            <li class="requisito" data-requisito="mayuscula">
+              <span class="requisito__icono" aria-hidden="true">○</span>
+              <span><%= mensajes.PASSWORD_REQUISITO_MAYUSCULA %>: <strong data-estado-requisito><%= mensajes.PASSWORD_FALTA %></strong></span>
+            </li>
+            <li class="requisito" data-requisito="minuscula">
+              <span class="requisito__icono" aria-hidden="true">○</span>
+              <span><%= mensajes.PASSWORD_REQUISITO_MINUSCULA %>: <strong data-estado-requisito><%= mensajes.PASSWORD_FALTA %></strong></span>
+            </li>
+            <li class="requisito" data-requisito="numero">
+              <span class="requisito__icono" aria-hidden="true">○</span>
+              <span><%= mensajes.PASSWORD_REQUISITO_NUMERO %>: <strong data-estado-requisito><%= mensajes.PASSWORD_FALTA %></strong></span>
+            </li>
+            <li class="requisito" data-requisito="especial">
+              <span class="requisito__icono" aria-hidden="true">○</span>
+              <span><%= mensajes.PASSWORD_REQUISITO_ESPECIAL(reglas.PASSWORD_CARACTERES_ESPECIALES) %>: <strong data-estado-requisito><%= mensajes.PASSWORD_FALTA %></strong></span>
+            </li>
+          </ul>
+
+          <div class="acciones formulario__acciones">
+            <button class="boton" type="submit"><%= mensajes.BOTON_RESTABLECER_PASSWORD %></button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <%- include('../partials/pie') %>
+  </body>
+</html>
